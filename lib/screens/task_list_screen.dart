@@ -1,0 +1,367 @@
+import 'package:flutter/material.dart';
+import 'package:animate_do/animate_do.dart';
+import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../models/task_model.dart';
+import '../services/dummy_data_service.dart';
+import '../theme/app_colors.dart';
+import '../utils/app_routes.dart';
+import '../utils/helpers.dart';
+import '../widgets/app_drawer.dart';
+import '../widgets/task_card.dart';
+import '../widgets/shimmer_loader.dart';
+
+class TaskListScreen extends StatefulWidget {
+  const TaskListScreen({super.key});
+
+  @override
+  State<TaskListScreen> createState() => _TaskListScreenState();
+}
+
+class _TaskListScreenState extends State<TaskListScreen>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+  String _searchQuery = '';
+  String _filterPriority = 'All';
+  bool _isLoading = true;
+  final TextEditingController _searchController = TextEditingController();
+
+  final List<String> _statusTabs = [
+    'All',
+    'Pending',
+    'In Progress',
+    'Completed',
+    'Overdue',
+    'Rejected'
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: _statusTabs.length, vsync: this);
+    Future.delayed(const Duration(milliseconds: 800),
+        () => mounted ? setState(() => _isLoading = false) : null);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<TaskModel> _filteredTasks(String statusFilter) {
+    return DummyDataService.tasks.where((task) {
+      final matchesStatus = statusFilter == 'All' ||
+          AppHelpers.statusLabel(task.status).toLowerCase() ==
+              statusFilter.toLowerCase();
+      final matchesSearch = _searchQuery.isEmpty ||
+          task.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+          task.assignedTo.toLowerCase().contains(_searchQuery.toLowerCase());
+      final matchesPriority = _filterPriority == 'All' ||
+          task.priority.toLowerCase() == _filterPriority.toLowerCase();
+      return matchesStatus && matchesSearch && matchesPriority;
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.backgroundDark,
+      drawer: const AppDrawer(),
+      appBar: AppBar(
+        backgroundColor: AppColors.backgroundDark,
+        leading: Builder(
+          builder: (ctx) => IconButton(
+            icon: const Icon(Icons.menu_rounded),
+            onPressed: () => Scaffold.of(ctx).openDrawer(),
+          ),
+        ),
+        title: Text(
+          'Task List',
+          style: GoogleFonts.outfit(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w700,
+            fontSize: 20,
+          ),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.filter_list_rounded,
+                color: AppColors.textPrimary),
+            onPressed: _showFilterSheet,
+          ),
+          IconButton(
+            icon: const Icon(Icons.add_rounded, color: AppColors.primaryBlue),
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.assignTask),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Search Bar
+          FadeInDown(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: TextField(
+                controller: _searchController,
+                style: GoogleFonts.outfit(color: AppColors.textPrimary),
+                onChanged: (v) => setState(() => _searchQuery = v),
+                decoration: InputDecoration(
+                  hintText: 'Search tasks or faculty...',
+                  prefixIcon: const Icon(Icons.search_rounded,
+                      color: AppColors.textMuted),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.close_rounded,
+                              color: AppColors.textMuted),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                        )
+                      : null,
+                ),
+              ),
+            ),
+          ),
+
+          // Filter chips
+          if (_filterPriority != 'All')
+            Padding(
+              padding: const EdgeInsets.only(left: 16, bottom: 8),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: AppHelpers.priorityColor(_filterPriority)
+                          .withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppHelpers.priorityColor(_filterPriority)
+                            .withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Priority: $_filterPriority',
+                          style: GoogleFonts.outfit(
+                            color: AppHelpers.priorityColor(_filterPriority),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        GestureDetector(
+                          onTap: () =>
+                              setState(() => _filterPriority = 'All'),
+                          child: Icon(
+                            Icons.close_rounded,
+                            size: 14,
+                            color: AppHelpers.priorityColor(_filterPriority),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          // Tab Bar
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: AppColors.backgroundCard,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: TabBar(
+              controller: _tabController,
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              labelColor: Colors.white,
+              unselectedLabelColor: AppColors.textMuted,
+              labelStyle: GoogleFonts.outfit(
+                  fontWeight: FontWeight.w600, fontSize: 13),
+              unselectedLabelStyle:
+                  GoogleFonts.outfit(fontSize: 13),
+              indicator: BoxDecoration(
+                gradient: AppColors.primaryGradient,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              indicatorSize: TabBarIndicatorSize.tab,
+              padding: const EdgeInsets.all(4),
+              dividerColor: Colors.transparent,
+              tabs: _statusTabs
+                  .map((tab) => Tab(text: tab, height: 36))
+                  .toList(),
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          // Task List
+          Expanded(
+            child: _isLoading
+                ? ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: 5,
+                    itemBuilder: (_, __) => const ShimmerTaskCard(),
+                  )
+                : TabBarView(
+                    controller: _tabController,
+                    children: _statusTabs.map((status) {
+                      final tasks = _filteredTasks(status);
+                      if (tasks.isEmpty) {
+                        return _buildEmptyState();
+                      }
+                      return AnimationLimiter(
+                        child: ListView.builder(
+                          physics: const BouncingScrollPhysics(),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          itemCount: tasks.length,
+                          itemBuilder: (context, index) {
+                            return AnimationConfiguration.staggeredList(
+                              position: index,
+                              duration:
+                                  const Duration(milliseconds: 350),
+                              child: SlideAnimation(
+                                verticalOffset: 20,
+                                child: FadeInAnimation(
+                                  child: TaskCard(
+                                    task: tasks[index],
+                                    onTap: () => Navigator.pushNamed(
+                                      context,
+                                      AppRoutes.taskDetail,
+                                      arguments: tasks[index],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    }).toList(),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: FadeIn(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.assignment_outlined,
+                color: AppColors.textMuted, size: 64),
+            const SizedBox(height: 16),
+            Text(
+              'No tasks found',
+              style: GoogleFonts.outfit(
+                color: AppColors.textSecondary,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Adjust your filters or create a new task',
+              style: GoogleFonts.outfit(
+                  color: AppColors.textMuted, fontSize: 13),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showFilterSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.backgroundCard,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.glassBorder,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Filter by Priority',
+                style: GoogleFonts.outfit(
+                  color: AppColors.textPrimary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 10,
+                children: ['All', 'High', 'Medium', 'Low'].map((p) {
+                  final selected = _filterPriority == p;
+                  final color = p == 'All'
+                      ? AppColors.primaryBlue
+                      : AppHelpers.priorityColor(p.toLowerCase());
+                  return GestureDetector(
+                    onTap: () {
+                      setSheetState(() {});
+                      setState(() => _filterPriority = p);
+                      Navigator.pop(ctx);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 18, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? color.withValues(alpha: 0.2)
+                            : AppColors.backgroundElevated,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: selected
+                              ? color
+                              : AppColors.glassBorder,
+                          width: selected ? 1.5 : 1,
+                        ),
+                      ),
+                      child: Text(
+                        p,
+                        style: GoogleFonts.outfit(
+                          color: selected ? color : AppColors.textMuted,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

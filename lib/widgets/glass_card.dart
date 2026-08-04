@@ -1,0 +1,60 @@
+import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
+
+class GlassCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final double borderRadius;
+  final Color? color;
+  final Gradient? gradient;
+  final double? width;
+  final double? height;
+  final VoidCallback? onTap;
+  final List<BoxShadow>? shadows;
+
+  const GlassCard({
+    super.key,
+    required this.child,
+    this.padding,
+    this.margin,
+    this.borderRadius = 16,
+    this.color,
+    this.gradient,
+    this.width,
+    this.height,
+    this.onTap,
+    this.shadows,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: width,
+        height: height,
+        margin: margin,
+        padding: padding ?? const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: color ?? AppColors.glassSurface,
+          gradient: gradient,
+          borderRadius: BorderRadius.circular(borderRadius),
+          border: Border.all(
+            color: AppColors.glassBorder,
+            width: 1,
+          ),
+          boxShadow: shadows ??
+              [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.2),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+        ),
+        child: child,
+      ),
+    );
+  }
+}

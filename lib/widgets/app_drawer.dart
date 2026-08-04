@@ -1,0 +1,308 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../theme/app_colors.dart';
+import '../utils/app_routes.dart';
+import '../services/dummy_data_service.dart';
+
+class AppDrawer extends StatelessWidget {
+  final int selectedIndex;
+
+  const AppDrawer({super.key, this.selectedIndex = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    final user = DummyDataService.currentUser;
+
+    return Drawer(
+      backgroundColor: AppColors.backgroundCard,
+      child: Column(
+        children: [
+          // Header
+          Container(
+            padding: EdgeInsets.fromLTRB(
+                20, MediaQuery.of(context).padding.top + 20, 20, 20),
+            decoration: const BoxDecoration(
+              gradient: AppColors.primaryGradient,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 28,
+                      backgroundColor: Colors.white.withValues(alpha: 0.2),
+                      child: Text(
+                        user.avatarInitials,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 18,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            user.name,
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            user.designation,
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.8),
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    user.department,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          // Navigation Items
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              children: [
+                _DrawerItem(
+                  icon: Icons.dashboard_rounded,
+                  label: 'Dashboard',
+                  isSelected: selectedIndex == 0,
+                  onTap: () {
+                    Navigator.pop(context);
+                    if (selectedIndex != 0) {
+                      Navigator.pushReplacementNamed(
+                          context, AppRoutes.dashboard);
+                    }
+                  },
+                ),
+                _DrawerItem(
+                  icon: Icons.assignment_add,
+                  label: 'Assign Task',
+                  isSelected: selectedIndex == 1,
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.pushNamed(context, AppRoutes.assignTask);
+                  },
+                ),
+                _DrawerItem(
+                  icon: Icons.people_rounded,
+                  label: 'Faculty',
+                  isSelected: selectedIndex == 2,
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.pushNamed(context, AppRoutes.facultyTasks);
+                  },
+                ),
+                _DrawerItem(
+                  icon: Icons.bar_chart_rounded,
+                  label: 'Reports',
+                  isSelected: selectedIndex == 3,
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.pushNamed(context, AppRoutes.reports);
+                  },
+                ),
+                _DrawerItem(
+                  icon: Icons.star_rounded,
+                  label: 'Faculty Performance',
+                  isSelected: selectedIndex == 4,
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.pushNamed(context, AppRoutes.facultyPerformance);
+                  },
+                ),
+                _DrawerItem(
+                  icon: Icons.calendar_month_rounded,
+                  label: 'Calendar',
+                  isSelected: selectedIndex == 5,
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.pushNamed(context, AppRoutes.calendar);
+                  },
+                ),
+                _DrawerItem(
+                  icon: Icons.settings_rounded,
+                  label: 'Settings',
+                  isSelected: selectedIndex == 6,
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.pushNamed(context, AppRoutes.settings);
+                  },
+                ),
+
+                const Divider(height: 24, color: AppColors.glassBorder),
+
+                // Logout
+                _DrawerItem(
+                  icon: Icons.logout_rounded,
+                  label: 'Logout',
+                  isSelected: false,
+                  color: AppColors.priorityHigh,
+                  onTap: () {
+                    Navigator.pop(context);
+                    _showLogoutDialog(context);
+                  },
+                ),
+              ],
+            ),
+          ),
+
+          // App version
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              'EduTask Pro v1.0.0',
+              style: GoogleFonts.outfit(
+                color: AppColors.textMuted,
+                fontSize: 11,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.backgroundCard,
+        title: Text(
+          'Logout',
+          style: GoogleFonts.outfit(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        content: Text(
+          'Are you sure you want to logout?',
+          style: GoogleFonts.outfit(color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.outfit(color: AppColors.textMuted),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.priorityHigh,
+            ),
+            onPressed: () {
+              Navigator.pop(ctx);
+              Navigator.pushNamedAndRemoveUntil(
+                  context, AppRoutes.login, (route) => false);
+            },
+            child: Text(
+              'Logout',
+              style: GoogleFonts.outfit(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DrawerItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+  final Color? color;
+
+  const _DrawerItem({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final itemColor = color ??
+        (isSelected ? AppColors.primaryBlue : AppColors.textSecondary);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        margin: const EdgeInsets.symmetric(vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? AppColors.primaryBlue.withValues(alpha: 0.15)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          border: isSelected
+              ? Border.all(
+                  color: AppColors.primaryBlue.withValues(alpha: 0.3), width: 1)
+              : null,
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: itemColor, size: 20),
+            const SizedBox(width: 14),
+            Text(
+              label,
+              style: GoogleFonts.outfit(
+                color: itemColor,
+                fontWeight:
+                    isSelected ? FontWeight.w600 : FontWeight.w500,
+                fontSize: 14,
+              ),
+            ),
+            if (isSelected) ...[
+              const Spacer(),
+              Container(
+                width: 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryBlue,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
