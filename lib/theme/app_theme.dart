@@ -3,11 +3,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 class AppTheme {
-  static ThemeData get darkTheme {
+  static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
-      colorScheme: ColorScheme.dark(
+      brightness: Brightness.light,
+      colorScheme: ColorScheme.light(
         primary: AppColors.primaryBlue,
         secondary: AppColors.primaryPurple,
         surface: AppColors.backgroundCard,
@@ -16,7 +16,7 @@ class AppTheme {
         onSurface: AppColors.textPrimary,
         tertiary: AppColors.accentIndigo,
       ),
-      scaffoldBackgroundColor: AppColors.backgroundDark,
+      scaffoldBackgroundColor: AppColors.backgroundDark, // This is now a very light blue #F8FBFF
       textTheme: GoogleFonts.outfitTextTheme(
         const TextTheme(
           displayLarge: TextStyle(
@@ -89,7 +89,7 @@ class AppTheme {
         color: AppColors.backgroundCard,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(24), // Request says 24px for cards
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -97,9 +97,11 @@ class AppTheme {
           backgroundColor: AppColors.primaryBlue,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(100), // Rounded pill shape
           ),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          elevation: 4,
+          shadowColor: AppColors.primaryBlue.withValues(alpha: 0.4),
           textStyle: GoogleFonts.outfit(
             fontWeight: FontWeight.w600,
             fontSize: 16,
@@ -130,8 +132,8 @@ class AppTheme {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: AppColors.backgroundCard,
-        indicatorColor: AppColors.primaryBlue.withValues(alpha: 0.2),
+        backgroundColor: AppColors.backgroundCard, // White bottom nav bar
+        indicatorColor: AppColors.primaryBlue.withValues(alpha: 0.15),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return GoogleFonts.outfit(
@@ -147,9 +149,9 @@ class AppTheme {
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: AppColors.primaryBlue);
+            return const IconThemeData(color: AppColors.primaryBlue); // Blue active icons
           }
-          return const IconThemeData(color: AppColors.textMuted);
+          return const IconThemeData(color: AppColors.textMuted); // Gray inactive icons
         }),
       ),
       drawerTheme: const DrawerThemeData(
@@ -169,7 +171,7 @@ class AppTheme {
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.glassBorder,
-        thickness: 0.5,
+        thickness: 1.0,
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: AppColors.primaryBlue,

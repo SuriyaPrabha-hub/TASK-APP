@@ -7,7 +7,6 @@ import '../models/user_model.dart';
 import '../services/dummy_data_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_routes.dart';
-import '../utils/helpers.dart';
 
 class FacultyTasksScreen extends StatelessWidget {
   const FacultyTasksScreen({super.key});
@@ -161,7 +160,7 @@ class _FacultyCard extends StatelessWidget {
         border: Border.all(color: AppColors.glassBorder),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
+            color: AppColors.primaryBlue.withValues(alpha: 0.06),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),

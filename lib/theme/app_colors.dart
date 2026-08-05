@@ -14,25 +14,25 @@ class AppColors {
   );
 
   static const LinearGradient cardGradient = LinearGradient(
-    colors: [Color(0xFF1E3A8A), Color(0xFF5B21B6)],
+    colors: [Color(0xFF2563EB), Color(0xFF7C3AED)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static const LinearGradient splashGradient = LinearGradient(
-    colors: [Color(0xFF0F172A), Color(0xFF1E1B4B), Color(0xFF0F172A)],
+    colors: [Color(0xFFFFFFFF), Color(0xFFF8FBFF), Color(0xFFEAF4FF)],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
 
   // Background
-  static const Color backgroundDark = Color(0xFF0F172A);
-  static const Color backgroundCard = Color(0xFF1E293B);
-  static const Color backgroundElevated = Color(0xFF263352);
+  static const Color backgroundDark = Color(0xFFF8FBFF); // Was dark, now light blueish
+  static const Color backgroundCard = Color(0xFFFFFFFF);
+  static const Color backgroundElevated = Color(0xFFF1F5F9);
 
   // Surface / Glass
-  static const Color glassSurface = Color(0x1AFFFFFF);
-  static const Color glassBorder = Color(0x33FFFFFF);
+  static const Color glassSurface = Color(0xE6FFFFFF); // White with 90% opacity
+  static const Color glassBorder = Color(0xFFD6E4FF);
 
   // Priority Colors
   static const Color priorityHigh = Color(0xFFEF4444);
@@ -57,9 +57,9 @@ class AppColors {
   static const Color statusRejectedBg = Color(0x1A6B7280);
 
   // Text Colors
-  static const Color textPrimary = Color(0xFFF1F5F9);
-  static const Color textSecondary = Color(0xFF94A3B8);
-  static const Color textMuted = Color(0xFF64748B);
+  static const Color textPrimary = Color(0xFF1E293B);
+  static const Color textSecondary = Color(0xFF64748B);
+  static const Color textMuted = Color(0xFF94A3B8);
 
   // Chart Colors
   static const List<Color> chartColors = [

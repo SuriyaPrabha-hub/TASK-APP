@@ -18,7 +18,7 @@ class GlassCard extends StatelessWidget {
     required this.child,
     this.padding,
     this.margin,
-    this.borderRadius = 16,
+    this.borderRadius = 24,
     this.color,
     this.gradient,
     this.width,
@@ -47,9 +47,9 @@ class GlassCard extends StatelessWidget {
           boxShadow: shadows ??
               [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
+                  color: AppColors.primaryBlue.withValues(alpha: 0.08),
                   blurRadius: 16,
-                  offset: const Offset(0, 4),
+                  offset: const Offset(0, 8),
                 ),
               ],
         ),

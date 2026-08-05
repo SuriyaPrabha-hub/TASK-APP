@@ -53,8 +53,8 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
       lastDate: DateTime.now().add(const Duration(days: 365)),
       builder: (ctx, child) {
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
+          data: ThemeData.light().copyWith(
+            colorScheme: const ColorScheme.light(
               primary: AppColors.primaryBlue,
               onPrimary: Colors.white,
               surface: AppColors.backgroundCard,

@@ -127,7 +127,7 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Text(
                       'EduTask Pro',
                       style: GoogleFonts.outfit(
-                        color: Colors.white,
+                        color: AppColors.textPrimary,
                         fontSize: 36,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.5,
@@ -145,7 +145,7 @@ class _SplashScreenState extends State<SplashScreen>
                       'Smart Task Management for\nEducational Institutions',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.65),
+                        color: AppColors.textSecondary,
                         fontSize: 15,
                         fontWeight: FontWeight.w400,
                         height: 1.5,
@@ -171,7 +171,7 @@ class _SplashScreenState extends State<SplashScreen>
                                 return LinearProgressIndicator(
                                   value: value,
                                   backgroundColor:
-                                      Colors.white.withValues(alpha: 0.1),
+                                      AppColors.primaryBlue.withValues(alpha: 0.1),
                                   valueColor:
                                       const AlwaysStoppedAnimation<Color>(
                                     AppColors.primaryBlue,
@@ -186,7 +186,7 @@ class _SplashScreenState extends State<SplashScreen>
                         Text(
                           'Loading your workspace...',
                           style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.5),
+                            color: AppColors.textSecondary,
                             fontSize: 13,
                           ),
                         ),
@@ -241,7 +241,7 @@ class _SplashScreenState extends State<SplashScreen>
                     Text(
                       '© 2025 EduTask Pro. All rights reserved.',
                       style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.35),
+                        color: AppColors.textMuted,
                         fontSize: 11,
                       ),
                     ),

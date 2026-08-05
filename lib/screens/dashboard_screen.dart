@@ -6,7 +6,6 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/dummy_data_service.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_routes.dart';
-import '../utils/helpers.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/glass_card.dart';
 import '../widgets/section_header.dart';
@@ -21,35 +20,18 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen>
-    with TickerProviderStateMixin {
+class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedNavIndex = 0;
   bool _isLoading = true;
-  late AnimationController _welcomeController;
-  late Animation<double> _welcomeAnimation;
 
   @override
   void initState() {
     super.initState();
-    _welcomeController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    );
-    _welcomeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _welcomeController, curve: Curves.easeOut),
-    );
-    _welcomeController.forward();
 
     // Simulate loading
     Future.delayed(const Duration(milliseconds: 1800), () {
       if (mounted) setState(() => _isLoading = false);
     });
-  }
-
-  @override
-  void dispose() {
-    _welcomeController.dispose();
-    super.dispose();
   }
 
   @override
@@ -71,12 +53,19 @@ class _DashboardScreenState extends State<DashboardScreen>
             right: 0,
             height: 220,
             child: Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: AppColors.primaryGradient,
-                borderRadius: BorderRadius.only(
+                borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(32),
                   bottomRight: Radius.circular(32),
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primaryBlue.withValues(alpha: 0.2),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
               ),
             ),
           ),
@@ -125,7 +114,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               child: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(Icons.menu_rounded,
@@ -312,9 +301,23 @@ class _DashboardScreenState extends State<DashboardScreen>
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.1),
+          gradient: LinearGradient(
+            colors: [
+              AppColors.primaryBlue.withValues(alpha: 0.08),
+              AppColors.primaryPurple.withValues(alpha: 0.04),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+          border: Border.all(color: AppColors.glassBorder),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primaryBlue.withValues(alpha: 0.06),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Row(
           children: [
@@ -325,14 +328,14 @@ class _DashboardScreenState extends State<DashboardScreen>
                   Text(
                     '$greeting,',
                     style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.8),
+                      color: AppColors.textSecondary,
                       fontSize: 14,
                     ),
                   ),
                   Text(
                     user.name,
                     style: GoogleFonts.outfit(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                     ),
@@ -342,7 +345,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                   Text(
                     user.designation,
                     style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.65),
+                      color: AppColors.textSecondary,
                       fontSize: 12,
                     ),
                   ),
@@ -352,7 +355,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                       Text(
                         '$completion% Complete',
                         style: GoogleFonts.outfit(
-                          color: Colors.white,
+                          color: AppColors.textPrimary,
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
                         ),
@@ -364,7 +367,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                     borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
                       value: completion / 100,
-                      backgroundColor: Colors.white.withValues(alpha: 0.2),
+                      backgroundColor: Colors.white.withValues(alpha: 0.25),
                       valueColor:
                           const AlwaysStoppedAnimation(Colors.white),
                       minHeight: 5,
@@ -376,7 +379,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             const SizedBox(width: 16),
             CircleAvatar(
               radius: 36,
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              backgroundColor: Colors.white.withValues(alpha: 0.25),
               child: Text(
                 user.avatarInitials,
                 style: GoogleFonts.outfit(
