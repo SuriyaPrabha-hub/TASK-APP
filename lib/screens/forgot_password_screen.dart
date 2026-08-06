@@ -158,7 +158,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                   color: AppColors.textPrimary),
                               cursorColor: AppColors.primaryBlue,
                               decoration: const InputDecoration(
-                                hintText: 'your.email@mountzion.ac.in',
+                                hintText: 'your.email@institution.edu',
                                 prefixIcon: Icon(Icons.email_outlined,
                                     color: AppColors.textMuted),
                               ),
@@ -166,8 +166,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 if (val == null || val.isEmpty) {
                                   return 'Please enter your email';
                                 }
-                                if (!val.endsWith('@mountzion.ac.in')) {
-                                  return 'Please use your Mount Zion College email';
+                                if (!val.contains('@')) {
+                                  return 'Please enter a valid email address';
                                 }
                                 return null;
                               },

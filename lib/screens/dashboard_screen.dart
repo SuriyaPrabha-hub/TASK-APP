@@ -3,7 +3,8 @@ import 'package:animate_do/animate_do.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../services/dummy_data_service.dart';
+import 'package:provider/provider.dart';
+import '../providers/task_provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../widgets/app_drawer.dart';
@@ -22,24 +23,15 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedNavIndex = 0;
-  bool _isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-
-    // Simulate loading
-    Future.delayed(const Duration(milliseconds: 1800), () {
-      if (mounted) setState(() => _isLoading = false);
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
-    final user = DummyDataService.currentUser;
-    final stats = DummyDataService.taskStats;
-    final tasks = DummyDataService.tasks;
+    final provider = context.watch<TaskProvider>();
+    final user = provider.currentUser;
+    final stats = provider.taskStats;
+    final tasks = provider.tasks;
     final recentTasks = tasks.take(3).toList();
+    final isLoading = provider.isLoading;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundDark,
@@ -78,7 +70,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                 // Scrollable Content
                 Expanded(
-                  child: _isLoading
+                  child: isLoading
                       ? _buildShimmerContent()
                       : _buildContent(user, stats, recentTasks),
                 ),
@@ -103,7 +95,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildAppBar(BuildContext context) {
-    final unread = DummyDataService.unreadNotificationCount;
+    final unread = context.watch<TaskProvider>().unreadNotificationCount;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Row(
@@ -263,16 +255,57 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 onActionTap: () =>
                     Navigator.pushNamed(context, AppRoutes.taskList),
               ),
-              ...DummyDataService.tasks.take(3).map(
-                    (task) => TaskCard(
-                      task: task,
-                      onTap: () => Navigator.pushNamed(
-                        context,
-                        AppRoutes.taskDetail,
-                        arguments: task,
-                      ),
+              if (tasks.isEmpty)
+                GlassCard(
+                  padding: const EdgeInsets.all(24),
+                  child: Center(
+                    child: Column(
+                      children: [
+                        const Icon(Icons.assignment_outlined,
+                            size: 48, color: AppColors.textMuted),
+                        const SizedBox(height: 12),
+                        Text(
+                          'No Tasks Available',
+                          style: GoogleFonts.outfit(
+                            color: AppColors.textPrimary,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Create your first task to get started',
+                          style: GoogleFonts.outfit(
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: () => Navigator.pushNamed(
+                              context, AppRoutes.assignTask),
+                          icon: const Icon(Icons.add_rounded),
+                          label: Text(
+                            'Create First Task',
+                            style: GoogleFonts.outfit(
+                                fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                )
+              else
+                ...tasks.take(3).map(
+                      (task) => TaskCard(
+                        task: task,
+                        onTap: () => Navigator.pushNamed(
+                          context,
+                          AppRoutes.taskDetail,
+                          arguments: task,
+                        ),
+                      ),
+                    ),
             ],
           ),
         ),
@@ -402,42 +435,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
         'value': '${stats['total']}',
         'icon': Icons.assignment_rounded,
         'color': AppColors.primaryBlue,
-        'change': 12.0
       },
       {
         'label': 'Pending',
         'value': '${stats['pending']}',
         'icon': Icons.access_time_rounded,
         'color': AppColors.statusPending,
-        'change': -5.0
       },
       {
         'label': 'Completed',
         'value': '${stats['completed']}',
         'icon': Icons.check_circle_rounded,
         'color': AppColors.statusCompleted,
-        'change': 18.0
       },
       {
         'label': 'Overdue',
         'value': '${stats['overdue']}',
         'icon': Icons.error_rounded,
         'color': AppColors.statusOverdue,
-        'change': -20.0
       },
       {
         'label': 'In Progress',
         'value': '${stats['inProgress']}',
         'icon': Icons.sync_rounded,
         'color': AppColors.statusInProgress,
-        'change': 8.0
       },
       {
         'label': 'High Priority',
         'value': '${stats['highPriority']}',
         'icon': Icons.priority_high_rounded,
         'color': AppColors.priorityHigh,
-        'change': -3.0
       },
     ];
 
@@ -458,7 +485,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           value: item['value'] as String,
           icon: item['icon'] as IconData,
           color: item['color'] as Color,
-          percentChange: item['change'] as double,
           onTap: () => Navigator.pushNamed(context, AppRoutes.taskList),
         );
       },
@@ -537,6 +563,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildChartsRow(Map<String, int> stats) {
+    final provider = context.read<TaskProvider>();
+    final tasks = provider.tasks;
+    if (stats['total'] == 0) {
+      return GlassCard(
+        padding: const EdgeInsets.all(24),
+        child: Center(
+          child: Column(
+            children: [
+              const Icon(Icons.bar_chart_rounded,
+                  size: 48, color: AppColors.textMuted),
+              const SizedBox(height: 8),
+              Text(
+                'No Analytics Available',
+                style: GoogleFonts.outfit(
+                  color: AppColors.textPrimary,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Generate analytics only from real task data',
+                style: GoogleFonts.outfit(
+                    color: AppColors.textMuted, fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Column(
       children: [
         // Pie Chart Card
@@ -637,92 +693,118 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(height: 12),
 
         // Bar Chart Card
-        GlassCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Monthly Task Progress',
-                style: GoogleFonts.outfit(
-                  color: AppColors.textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                height: 180,
-                child: BarChart(
-                  BarChartData(
-                    maxY: 16,
-                    barTouchData: BarTouchData(enabled: false),
-                    titlesData: FlTitlesData(
-                      leftTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false)),
-                      topTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false)),
-                      rightTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false)),
-                      bottomTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          getTitlesWidget: (value, meta) {
-                            final months = [
-                              'Sep',
-                              'Oct',
-                              'Nov',
-                              'Dec',
-                              'Jan',
-                              'Feb'
-                            ];
-                            final idx = value.toInt();
-                            if (idx >= 0 && idx < months.length) {
-                              return Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Text(months[idx],
-                                    style: GoogleFonts.outfit(
-                                        color: AppColors.textMuted,
-                                        fontSize: 10)),
-                              );
-                            }
-                            return const SizedBox();
-                          },
-                        ),
-                      ),
+        _buildMonthlyBarChart(tasks),
+      ],
+    );
+  }
+
+  Widget _buildMonthlyBarChart(List tasks) {
+    // Aggregate tasks by month from real data
+    final Map<String, Map<String, int>> monthMap = {};
+    for (final task in tasks) {
+      final key =
+          '${task.createdAt.year}-${task.createdAt.month.toString().padLeft(2, '0')}';
+      monthMap[key] ??= {'label': task.createdAt.month, 'assigned': 0, 'completed': 0};
+      monthMap[key]!['assigned'] = (monthMap[key]!['assigned'] ?? 0) + 1;
+      if (task.status == 'completed') {
+        monthMap[key]!['completed'] = (monthMap[key]!['completed'] ?? 0) + 1;
+      }
+    }
+
+    if (monthMap.isEmpty) return const SizedBox.shrink();
+
+    final sortedKeys = monthMap.keys.toList()..sort();
+    final labels = <String>[];
+    final shortLabels2 = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+    for (final k in sortedKeys) {
+      final month = monthMap[k]!['label'] ?? 1;
+      labels.add(shortLabels2[(month - 1).clamp(0, 11)]);
+    }
+
+    final maxAssigned = sortedKeys
+        .map((k) => (monthMap[k]!['assigned'] ?? 0).toDouble())
+        .fold(0.0, (a, b) => a > b ? a : b);
+    final maxY = (maxAssigned + 2).clamp(4.0, double.infinity);
+
+    final barGroups = sortedKeys.asMap().entries.map((e) {
+      final idx = e.key;
+      final assigned = (monthMap[e.value]!['assigned'] ?? 0).toDouble();
+      final completed = (monthMap[e.value]!['completed'] ?? 0).toDouble();
+      return _barGroup(idx, assigned, completed);
+    }).toList();
+
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Monthly Task Progress',
+            style: GoogleFonts.outfit(
+              color: AppColors.textPrimary,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 180,
+            child: BarChart(
+              BarChartData(
+                maxY: maxY,
+                barTouchData: BarTouchData(enabled: false),
+                titlesData: FlTitlesData(
+                  leftTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (value, meta) {
+                        final idx = value.toInt();
+                        if (idx >= 0 && idx < labels.length) {
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(labels[idx],
+                                style: GoogleFonts.outfit(
+                                    color: AppColors.textMuted,
+                                    fontSize: 10)),
+                          );
+                        }
+                        return const SizedBox();
+                      },
                     ),
-                    borderData: FlBorderData(show: false),
-                    gridData: FlGridData(
-                      show: true,
-                      drawVerticalLine: false,
-                      getDrawingHorizontalLine: (_) => FlLine(
-                        color: AppColors.glassBorder.withValues(alpha: 0.2),
-                        strokeWidth: 0.5,
-                      ),
-                    ),
-                    barGroups: [
-                      _barGroup(0, 8, 6),
-                      _barGroup(1, 12, 10),
-                      _barGroup(2, 10, 8),
-                      _barGroup(3, 6, 4),
-                      _barGroup(4, 14, 11),
-                      _barGroup(5, 9, 7),
-                    ],
                   ),
                 ),
+                borderData: FlBorderData(show: false),
+                gridData: FlGridData(
+                  show: true,
+                  drawVerticalLine: false,
+                  getDrawingHorizontalLine: (_) => FlLine(
+                    color: AppColors.glassBorder.withValues(alpha: 0.2),
+                    strokeWidth: 0.5,
+                  ),
+                ),
+                barGroups: barGroups,
               ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _chartLegend(AppColors.primaryBlue, 'Assigned'),
-                  const SizedBox(width: 16),
-                  _chartLegend(AppColors.statusCompleted, 'Completed'),
-                ],
-              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _chartLegend(AppColors.primaryBlue, 'Assigned'),
+              const SizedBox(width: 16),
+              _chartLegend(AppColors.statusCompleted, 'Completed'),
             ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -804,12 +886,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildRecentActivities() {
-    final activities = DummyDataService.recentActivities;
+    final activities = context.watch<TaskProvider>().activities;
+    if (activities.isEmpty) {
+      return GlassCard(
+        padding: const EdgeInsets.all(20),
+        child: Center(
+          child: Text(
+            'No Activity Yet',
+            style: GoogleFonts.outfit(color: AppColors.textMuted, fontSize: 13),
+          ),
+        ),
+      );
+    }
     final colorMap = {
       'green': AppColors.statusCompleted,
       'blue': AppColors.primaryBlue,
       'red': AppColors.priorityHigh,
       'orange': AppColors.priorityMedium,
+      'purple': AppColors.primaryPurple,
     };
     final iconMap = {
       'check_circle': Icons.check_circle_rounded,
@@ -817,6 +911,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       'cancel': Icons.cancel_rounded,
       'trending_up': Icons.trending_up_rounded,
       'warning': Icons.warning_rounded,
+      'person_add': Icons.person_add_rounded,
+      'delete': Icons.delete_rounded,
     };
 
     return GlassCard(

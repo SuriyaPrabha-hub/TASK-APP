@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_routes.dart';
-import '../services/dummy_data_service.dart';
+import '../providers/task_provider.dart';
 
 class AppDrawer extends StatelessWidget {
   final int selectedIndex;
@@ -11,7 +12,7 @@ class AppDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = DummyDataService.currentUser;
+    final user = context.watch<TaskProvider>().currentUser;
 
     return Drawer(
       backgroundColor: AppColors.backgroundCard,
@@ -33,7 +34,11 @@ class AppDrawer extends StatelessWidget {
                       radius: 28,
                       backgroundColor: Colors.white.withValues(alpha: 0.2),
                       child: Text(
-                        user.avatarInitials,
+                        user.avatarInitials.isNotEmpty
+                            ? user.avatarInitials
+                            : user.name.isNotEmpty
+                                ? user.name[0].toUpperCase()
+                                : '?',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
@@ -47,7 +52,9 @@ class AppDrawer extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            user.name,
+                            user.name.isNotEmpty
+                                ? user.name
+                                : 'Set up your profile',
                             style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
@@ -69,22 +76,23 @@ class AppDrawer extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    user.department,
-                    style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
+                if (user.department.isNotEmpty)
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      user.department,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),

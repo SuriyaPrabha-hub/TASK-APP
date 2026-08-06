@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import '../services/dummy_data_service.dart';
+import 'package:provider/provider.dart';
+import '../models/task_model.dart';
+import '../models/user_model.dart';
+import '../providers/task_provider.dart';
 import '../theme/app_colors.dart';
+import '../utils/helpers.dart';
 import '../widgets/gradient_button.dart';
 
 class AssignTaskScreen extends StatefulWidget {
@@ -78,7 +82,46 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
         return;
       }
       setState(() => _isSubmitting = true);
-      await Future.delayed(const Duration(milliseconds: 2000));
+
+      final facultyList = context.read<TaskProvider>().faculty;
+      final assignedFaculty = facultyList.firstWhere(
+        (f) => f.id == _selectedFacultyId,
+        orElse: () => UserModel(
+          id: 'temp',
+          name: 'Faculty',
+          email: '',
+          role: 'faculty',
+          department: '',
+          designation: 'Faculty Member',
+          phone: '',
+          avatarInitials: 'F',
+          joinedDate: DateTime.now(),
+        ),
+      );
+
+      final currentUser = context.read<TaskProvider>().currentUser;
+
+      final newTask = TaskModel(
+        id: 't_${DateTime.now().millisecondsSinceEpoch}',
+        title: _titleController.text.trim(),
+        description: _descController.text.trim(),
+        priority: _selectedPriority,
+        status: 'pending',
+        deadline: _selectedDeadline!,
+        createdAt: DateTime.now(),
+        assignedBy: currentUser.name,
+        assignedTo: assignedFaculty.name,
+        department: assignedFaculty.department,
+        category: _selectedCategory,
+        progressPercentage: 0,
+        tags: [_selectedCategory.toLowerCase()],
+        remarks: _remarksController.text.isNotEmpty
+            ? _remarksController.text.trim()
+            : null,
+      );
+
+      await context.read<TaskProvider>().addTask(newTask);
+
       if (mounted) {
         setState(() {
           _isSubmitting = false;
@@ -289,99 +332,164 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
               const SizedBox(height: 16),
 
               // Assign to Faculty
-              _sectionLabel('Assign To (Faculty)'),
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: AppColors.backgroundCard,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.glassBorder),
-                ),
-                child: Column(
-                  children: DummyDataService.faculty.map((faculty) {
-                    final isSelected = _selectedFacultyId == faculty.id;
-                    return GestureDetector(
-                      onTap: () =>
-                          setState(() => _selectedFacultyId = faculty.id),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        margin: const EdgeInsets.all(4),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppColors.primaryBlue.withValues(alpha: 0.15)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
-                          border: isSelected
-                              ? Border.all(
-                                  color: AppColors.primaryBlue
-                                      .withValues(alpha: 0.4),
-                                  width: 1.5)
-                              : null,
-                        ),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 20,
-                              backgroundColor: isSelected
-                                  ? AppColors.primaryBlue.withValues(alpha: 0.3)
-                                  : AppColors.backgroundElevated,
-                              child: Text(
-                                faculty.avatarInitials,
-                                style: GoogleFonts.outfit(
-                                  color: isSelected
-                                      ? AppColors.primaryBlue
-                                      : AppColors.textMuted,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 12,
-                                ),
-                              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _sectionLabel('Assign To (Faculty)'),
+                  TextButton.icon(
+                    onPressed: () => _showAddFacultyDialog(context),
+                    icon: const Icon(Icons.add_rounded, size: 16),
+                    label: Text(
+                      'Add Faculty',
+                      style: GoogleFonts.outfit(
+                          fontSize: 12, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+              Builder(
+                builder: (context) {
+                  final facultyList = context.watch<TaskProvider>().faculty;
+                  if (facultyList.isEmpty) {
+                    return Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: AppColors.backgroundCard,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.glassBorder),
+                      ),
+                      child: Column(
+                        children: [
+                          const Icon(Icons.people_outline_rounded,
+                              color: AppColors.textMuted, size: 40),
+                          const SizedBox(height: 8),
+                          Text(
+                            'No Faculty Available',
+                            style: GoogleFonts.outfit(
+                              color: AppColors.textPrimary,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    faculty.name,
-                                    style: GoogleFonts.outfit(
-                                      color: AppColors.textPrimary,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                  Text(
-                                    faculty.designation,
-                                    style: GoogleFonts.outfit(
-                                      color: AppColors.textMuted,
-                                      fontSize: 11,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Please add a faculty member to assign tasks',
+                            style: GoogleFonts.outfit(
+                                color: AppColors.textMuted, fontSize: 12),
+                          ),
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            onPressed: () => _showAddFacultyDialog(context),
+                            icon: const Icon(Icons.person_add_rounded, size: 18),
+                            label: Text(
+                              '+ Add Faculty Member',
+                              style: GoogleFonts.outfit(
+                                  fontWeight: FontWeight.w600),
                             ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  '${faculty.pendingTasks} pending',
-                                  style: GoogleFonts.outfit(
-                                    color: AppColors.statusPending,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                if (isSelected)
-                                  const Icon(Icons.check_circle_rounded,
-                                      color: AppColors.primaryBlue, size: 18),
-                              ],
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     );
-                  }).toList(),
-                ),
+                  }
+
+                  return Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: AppColors.backgroundCard,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.glassBorder),
+                    ),
+                    child: Column(
+                      children: facultyList.map((faculty) {
+                        final isSelected = _selectedFacultyId == faculty.id;
+                        return GestureDetector(
+                          onTap: () =>
+                              setState(() => _selectedFacultyId = faculty.id),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            margin: const EdgeInsets.all(4),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppColors.primaryBlue.withValues(alpha: 0.15)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(10),
+                              border: isSelected
+                                  ? Border.all(
+                                      color: AppColors.primaryBlue
+                                          .withValues(alpha: 0.4),
+                                      width: 1.5)
+                                  : null,
+                            ),
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 20,
+                                  backgroundColor: isSelected
+                                      ? AppColors.primaryBlue
+                                          .withValues(alpha: 0.3)
+                                      : AppColors.backgroundElevated,
+                                  child: Text(
+                                    faculty.avatarInitials,
+                                    style: GoogleFonts.outfit(
+                                      color: isSelected
+                                          ? AppColors.primaryBlue
+                                          : AppColors.textMuted,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        faculty.name,
+                                        style: GoogleFonts.outfit(
+                                          color: AppColors.textPrimary,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                      Text(
+                                        faculty.designation,
+                                        style: GoogleFonts.outfit(
+                                          color: AppColors.textMuted,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      '${faculty.pendingTasks} pending',
+                                      style: GoogleFonts.outfit(
+                                        color: AppColors.statusPending,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    if (isSelected)
+                                      const Icon(Icons.check_circle_rounded,
+                                          color: AppColors.primaryBlue,
+                                          size: 18),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  );
+                },
               ),
 
               const SizedBox(height: 16),
@@ -396,7 +504,7 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                       children: [
                         _sectionLabel('Category'),
                         DropdownButtonFormField<String>(
-                          value: _selectedCategory,
+                          initialValue: _selectedCategory,
                           dropdownColor: AppColors.backgroundCard,
                           style: GoogleFonts.outfit(
                               color: AppColors.textPrimary, fontSize: 13),
@@ -506,32 +614,100 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
     );
   }
 
-  Widget _sectionLabel(String label) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        label,
-        style: GoogleFonts.outfit(
-          color: AppColors.textSecondary,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
+  void _showAddFacultyDialog(BuildContext context) {
+    final nameCtrl = TextEditingController();
+    final emailCtrl = TextEditingController();
+    final deptCtrl = TextEditingController();
+    final desigCtrl = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.backgroundCard,
+        title: Text('Add Faculty Member',
+            style: GoogleFonts.outfit(
+                color: AppColors.textPrimary, fontWeight: FontWeight.bold)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameCtrl,
+                style: GoogleFonts.outfit(color: AppColors.textPrimary),
+                decoration: const InputDecoration(labelText: 'Faculty Name'),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: emailCtrl,
+                style: GoogleFonts.outfit(color: AppColors.textPrimary),
+                decoration: const InputDecoration(labelText: 'Email Address'),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: deptCtrl,
+                style: GoogleFonts.outfit(color: AppColors.textPrimary),
+                decoration: const InputDecoration(labelText: 'Department'),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: desigCtrl,
+                style: GoogleFonts.outfit(color: AppColors.textPrimary),
+                decoration: const InputDecoration(labelText: 'Designation'),
+              ),
+            ],
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Cancel',
+                style: GoogleFonts.outfit(color: AppColors.textMuted)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryBlue),
+            onPressed: () {
+              if (nameCtrl.text.trim().isNotEmpty) {
+                final parts = nameCtrl.text.trim().split(' ');
+                final initials = parts
+                    .map((e) => e.isNotEmpty ? e[0] : '')
+                    .join()
+                    .toUpperCase();
+                final newFac = UserModel(
+                  id: 'f_${DateTime.now().millisecondsSinceEpoch}',
+                  name: nameCtrl.text.trim(),
+                  email: emailCtrl.text.trim(),
+                  role: 'faculty',
+                  department: deptCtrl.text.trim(),
+                  designation: desigCtrl.text.trim(),
+                  phone: '',
+                  avatarInitials: initials.isEmpty
+                      ? 'F'
+                      : (initials.length > 2 ? initials.substring(0, 2) : initials),
+                  joinedDate: DateTime.now(),
+                );
+                context.read<TaskProvider>().addFaculty(newFac);
+                setState(() => _selectedFacultyId = newFac.id);
+                Navigator.pop(ctx);
+              }
+            },
+            child:
+                Text('Add', style: GoogleFonts.outfit(color: Colors.white)),
+          ),
+        ],
       ),
     );
   }
-}
-
-class AppHelpers {
-  static void showSnackBar(BuildContext context, String message,
-      {bool isError = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError
-            ? AppColors.priorityHigh
-            : AppColors.statusCompleted,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  Widget _sectionLabel(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        title,
+        style: GoogleFonts.outfit(
+          color: AppColors.textPrimary,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

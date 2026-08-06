@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:animate_do/animate_do.dart';
-import '../services/dummy_data_service.dart';
+import 'package:provider/provider.dart';
+import '../providers/task_provider.dart';
+import '../models/user_model.dart';
 import '../theme/app_colors.dart';
 import '../widgets/glass_card.dart';
 import '../utils/app_routes.dart';
@@ -11,7 +13,8 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = DummyDataService.currentUser;
+    final user = context.watch<TaskProvider>().currentUser;
+    final taskStats = context.watch<TaskProvider>().taskStats;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundDark,
@@ -49,7 +52,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const Spacer(),
                     GestureDetector(
-                      onTap: () {},
+                      onTap: () => _showEditProfileDialog(context, user),
                       child: Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
@@ -80,7 +83,8 @@ class ProfileScreen extends StatelessWidget {
                           gradient: AppColors.primaryGradient,
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.primaryBlue.withValues(alpha: 0.35),
+                              color:
+                                  AppColors.primaryBlue.withValues(alpha: 0.35),
                               blurRadius: 20,
                               offset: const Offset(0, 8),
                             ),
@@ -90,7 +94,9 @@ class ProfileScreen extends StatelessWidget {
                           radius: 46,
                           backgroundColor: Colors.white,
                           child: Text(
-                            user.avatarInitials,
+                            user.avatarInitials.isNotEmpty
+                                ? user.avatarInitials
+                                : 'U',
                             style: GoogleFonts.outfit(
                               fontSize: 30,
                               fontWeight: FontWeight.w800,
@@ -109,7 +115,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      user.name,
+                      user.name.isNotEmpty ? user.name : 'User',
                       style: GoogleFonts.outfit(
                         color: AppColors.textPrimary,
                         fontWeight: FontWeight.w800,
@@ -118,31 +124,36 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      user.designation,
+                      user.designation.isNotEmpty
+                          ? user.designation
+                          : user.role,
                       style: GoogleFonts.outfit(
                         color: AppColors.textSecondary,
                         fontSize: 14,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryBlue.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                            color: AppColors.primaryBlue.withValues(alpha: 0.2)),
-                      ),
-                      child: Text(
-                        user.department,
-                        style: GoogleFonts.outfit(
-                          color: AppColors.primaryBlue,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                    if (user.department.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                              color:
+                                  AppColors.primaryBlue.withValues(alpha: 0.2)),
+                        ),
+                        child: Text(
+                          user.department,
+                          style: GoogleFonts.outfit(
+                            color: AppColors.primaryBlue,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -163,30 +174,33 @@ class ProfileScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(24),
                     children: [
                       // Contact Info
-                      FadeInUp(
-                        delay: const Duration(milliseconds: 100),
-                        child: _buildProfileItem(
-                          icon: Icons.email_outlined,
-                          title: 'Email Address',
-                          subtitle: user.email,
+                      if (user.email.isNotEmpty)
+                        FadeInUp(
+                          delay: const Duration(milliseconds: 100),
+                          child: _buildProfileItem(
+                            icon: Icons.email_outlined,
+                            title: 'Email Address',
+                            subtitle: user.email,
+                          ),
                         ),
-                      ),
-                      FadeInUp(
-                        delay: const Duration(milliseconds: 150),
-                        child: _buildProfileItem(
-                          icon: Icons.phone_outlined,
-                          title: 'Phone Number',
-                          subtitle: user.phone,
+                      if (user.phone.isNotEmpty)
+                        FadeInUp(
+                          delay: const Duration(milliseconds: 150),
+                          child: _buildProfileItem(
+                            icon: Icons.phone_outlined,
+                            title: 'Phone Number',
+                            subtitle: user.phone,
+                          ),
                         ),
-                      ),
-                      FadeInUp(
-                        delay: const Duration(milliseconds: 200),
-                        child: _buildProfileItem(
-                          icon: Icons.business_outlined,
-                          title: 'Department',
-                          subtitle: user.department,
+                      if (user.department.isNotEmpty)
+                        FadeInUp(
+                          delay: const Duration(milliseconds: 200),
+                          child: _buildProfileItem(
+                            icon: Icons.business_outlined,
+                            title: 'Department',
+                            subtitle: user.department,
+                          ),
                         ),
-                      ),
                       FadeInUp(
                         delay: const Duration(milliseconds: 250),
                         child: _buildProfileItem(
@@ -199,11 +213,11 @@ class ProfileScreen extends StatelessWidget {
 
                       const SizedBox(height: 8),
 
-                      // Performance Metrics
+                      // Task Stats
                       FadeInUp(
                         delay: const Duration(milliseconds: 300),
                         child: Text(
-                          'Performance Metrics',
+                          'Task Overview',
                           style: GoogleFonts.outfit(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w700,
@@ -223,14 +237,14 @@ class ProfileScreen extends StatelessWidget {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    'Overall Score',
+                                    'Tasks Created',
                                     style: GoogleFonts.outfit(
                                       color: AppColors.textSecondary,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                   Text(
-                                    '${user.performanceScore}%',
+                                    '${taskStats['total'] ?? 0}',
                                     style: GoogleFonts.outfit(
                                       fontWeight: FontWeight.w800,
                                       color: AppColors.primaryBlue,
@@ -239,33 +253,24 @@ class ProfileScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 10),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(6),
-                                child: LinearProgressIndicator(
-                                  value: user.performanceScore / 100,
-                                  backgroundColor: AppColors.glassBorder,
-                                  valueColor:
-                                      const AlwaysStoppedAnimation<Color>(
-                                          AppColors.primaryBlue),
-                                  minHeight: 8,
-                                ),
-                              ),
                               const SizedBox(height: 20),
                               Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceAround,
                                 children: [
                                   _buildMetricColumn('Total',
-                                      user.totalTasksAssigned.toString()),
-                                  _buildMetricColumn('Done',
-                                      user.completedTasks.toString(),
+                                      '${taskStats['total'] ?? 0}'),
+                                  _buildMetricColumn(
+                                      'Done',
+                                      '${taskStats['completed'] ?? 0}',
                                       color: AppColors.statusCompleted),
-                                  _buildMetricColumn('Pending',
-                                      user.pendingTasks.toString(),
+                                  _buildMetricColumn(
+                                      'Pending',
+                                      '${taskStats['pending'] ?? 0}',
                                       color: AppColors.statusPending),
-                                  _buildMetricColumn('Overdue',
-                                      user.overdueTasks.toString(),
+                                  _buildMetricColumn(
+                                      'Overdue',
+                                      '${taskStats['overdue'] ?? 0}',
                                       color: AppColors.statusOverdue),
                                 ],
                               ),
@@ -312,6 +317,110 @@ class ProfileScreen extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  void _showEditProfileDialog(BuildContext context, UserModel user) {
+    final nameCtrl = TextEditingController(text: user.name);
+    final emailCtrl = TextEditingController(text: user.email);
+    final deptCtrl = TextEditingController(text: user.department);
+    final desigCtrl = TextEditingController(text: user.designation);
+    final phoneCtrl = TextEditingController(text: user.phone);
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.backgroundCard,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Edit Profile',
+            style: GoogleFonts.outfit(
+                color: AppColors.textPrimary, fontWeight: FontWeight.bold)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _editField(nameCtrl, 'Full Name'),
+              const SizedBox(height: 12),
+              _editField(emailCtrl, 'Email Address',
+                  keyboard: TextInputType.emailAddress),
+              const SizedBox(height: 12),
+              _editField(deptCtrl, 'Department'),
+              const SizedBox(height: 12),
+              _editField(desigCtrl, 'Designation'),
+              const SizedBox(height: 12),
+              _editField(phoneCtrl, 'Phone Number',
+                  keyboard: TextInputType.phone),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Cancel',
+                style: GoogleFonts.outfit(color: AppColors.textMuted)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryBlue,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10))),
+            onPressed: () {
+              final name = nameCtrl.text.trim();
+              if (name.isNotEmpty) {
+                final parts = name.split(' ');
+                final initials = parts
+                    .map((e) => e.isNotEmpty ? e[0] : '')
+                    .join()
+                    .toUpperCase();
+                final updated = user.copyWith(
+                  name: name,
+                  email: emailCtrl.text.trim(),
+                  department: deptCtrl.text.trim(),
+                  designation: desigCtrl.text.trim(),
+                  phone: phoneCtrl.text.trim(),
+                  avatarInitials: initials.isEmpty
+                      ? 'U'
+                      : (initials.length > 2
+                          ? initials.substring(0, 2)
+                          : initials),
+                );
+                context.read<TaskProvider>().updateCurrentUser(updated);
+                Navigator.pop(ctx);
+              }
+            },
+            child: Text('Save',
+                style: GoogleFonts.outfit(
+                    color: Colors.white, fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _editField(TextEditingController ctrl, String label,
+      {TextInputType keyboard = TextInputType.text}) {
+    return TextField(
+      controller: ctrl,
+      keyboardType: keyboard,
+      style: GoogleFonts.outfit(color: AppColors.textPrimary, fontSize: 14),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: GoogleFonts.outfit(color: AppColors.textMuted),
+        filled: true,
+        fillColor: AppColors.backgroundElevated,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.glassBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.glassBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.primaryBlue),
         ),
       ),
     );

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:percent_indicator/percent_indicator.dart';
+import 'package:provider/provider.dart';
 import '../models/task_model.dart';
+import '../providers/task_provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/helpers.dart';
 import '../widgets/glass_card.dart';
@@ -20,7 +22,11 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final task = ModalRoute.of(context)!.settings.arguments as TaskModel;
+    final taskArg = ModalRoute.of(context)!.settings.arguments as TaskModel;
+    // Watch task from provider for reactive updates
+    final allTasks = context.watch<TaskProvider>().tasks;
+    final task = allTasks.firstWhere((t) => t.id == taskArg.id, orElse: () => taskArg);
+
     _selectedStatus ??= task.status;
     final priorityColor = AppHelpers.priorityColor(task.priority);
 
@@ -46,6 +52,19 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               ),
             ),
             actions: [
+              GestureDetector(
+                onTap: () => _confirmDelete(context, task),
+                child: Container(
+                  margin: const EdgeInsets.only(right: 8, top: 8, bottom: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.priorityHigh.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.delete_outline_rounded,
+                      color: AppColors.priorityHigh, size: 20),
+                ),
+              ),
               GestureDetector(
                 onTap: () => _showUpdateStatusSheet(context, task),
                 child: Container(
@@ -451,6 +470,43 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     );
   }
 
+  void _confirmDelete(BuildContext context, TaskModel task) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.backgroundCard,
+        title: Text(
+          'Delete Task',
+          style: GoogleFonts.outfit(
+              color: AppColors.textPrimary, fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          'Are you sure you want to delete "${task.title}"?',
+          style: GoogleFonts.outfit(color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Cancel',
+                style: GoogleFonts.outfit(color: AppColors.textMuted)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.priorityHigh),
+            onPressed: () {
+              Navigator.pop(ctx);
+              context.read<TaskProvider>().deleteTask(task.id);
+              Navigator.pop(context);
+              AppHelpers.showSnackBar(context, 'Task deleted');
+            },
+            child:
+                Text('Delete', style: GoogleFonts.outfit(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showUpdateStatusSheet(BuildContext context, TaskModel task) {
     final statuses = [
       'pending',
@@ -499,6 +555,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               return GestureDetector(
                 onTap: () {
                   setState(() => _selectedStatus = status);
+                  final updatedTask = task.copyWith(
+                    status: status,
+                    progressPercentage:
+                        status == 'completed' ? 100 : task.progressPercentage,
+                  );
+                  context.read<TaskProvider>().updateTask(updatedTask);
                   Navigator.pop(ctx);
                   AppHelpers.showSnackBar(
                       context, 'Status updated to $label');

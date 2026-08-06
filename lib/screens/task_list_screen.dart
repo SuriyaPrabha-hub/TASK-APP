@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import '../models/task_model.dart';
-import '../services/dummy_data_service.dart';
+import '../providers/task_provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../utils/helpers.dart';
@@ -23,7 +24,6 @@ class _TaskListScreenState extends State<TaskListScreen>
   late TabController _tabController;
   String _searchQuery = '';
   String _filterPriority = 'All';
-  bool _isLoading = true;
   final TextEditingController _searchController = TextEditingController();
 
   final List<String> _statusTabs = [
@@ -39,8 +39,6 @@ class _TaskListScreenState extends State<TaskListScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: _statusTabs.length, vsync: this);
-    Future.delayed(const Duration(milliseconds: 800),
-        () => mounted ? setState(() => _isLoading = false) : null);
   }
 
   @override
@@ -50,8 +48,8 @@ class _TaskListScreenState extends State<TaskListScreen>
     super.dispose();
   }
 
-  List<TaskModel> _filteredTasks(String statusFilter) {
-    return DummyDataService.tasks.where((task) {
+  List<TaskModel> _filteredTasks(List<TaskModel> allTasks, String statusFilter) {
+    return allTasks.where((task) {
       final matchesStatus = statusFilter == 'All' ||
           AppHelpers.statusLabel(task.status).toLowerCase() ==
               statusFilter.toLowerCase();
@@ -66,6 +64,10 @@ class _TaskListScreenState extends State<TaskListScreen>
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<TaskProvider>();
+    final allTasks = provider.tasks;
+    final isLoading = provider.isLoading;
+
     return Scaffold(
       backgroundColor: AppColors.backgroundDark,
       drawer: const AppDrawer(),
@@ -206,7 +208,7 @@ class _TaskListScreenState extends State<TaskListScreen>
 
           // Task List
           Expanded(
-            child: _isLoading
+            child: isLoading
                 ? ListView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     itemCount: 5,
@@ -215,7 +217,7 @@ class _TaskListScreenState extends State<TaskListScreen>
                 : TabBarView(
                     controller: _tabController,
                     children: _statusTabs.map((status) {
-                      final tasks = _filteredTasks(status);
+                      final tasks = _filteredTasks(allTasks, status);
                       if (tasks.isEmpty) {
                         return _buildEmptyState();
                       }
@@ -260,22 +262,47 @@ class _TaskListScreenState extends State<TaskListScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.assignment_outlined,
-                color: AppColors.textMuted, size: 64),
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.assignment_outlined,
+                  color: AppColors.primaryBlue, size: 56),
+            ),
             const SizedBox(height: 16),
             Text(
-              'No tasks found',
+              'No Tasks Yet',
               style: GoogleFonts.outfit(
-                color: AppColors.textSecondary,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Adjust your filters or create a new task',
+              'Tap "+ New Task"',
               style: GoogleFonts.outfit(
-                  color: AppColors.textMuted, fontSize: 13),
+                  color: AppColors.textMuted, fontSize: 14),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryPurple,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () =>
+                  Navigator.pushNamed(context, AppRoutes.assignTask),
+              icon: const Icon(Icons.add_rounded, color: Colors.white),
+              label: Text(
+                '+ New Task',
+                style: GoogleFonts.outfit(
+                    color: Colors.white, fontWeight: FontWeight.w600),
+              ),
             ),
           ],
         ),

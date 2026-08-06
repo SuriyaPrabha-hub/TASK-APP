@@ -65,6 +65,17 @@ class _LoginScreenState extends State<LoginScreen> {
                   duration: const Duration(milliseconds: 700),
                   child: Column(
                     children: [
+                      Text(
+                        'Task Management System',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.outfit(
+                          color: const Color(0xFF1E293B),
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
                       Container(
                         width: 72,
                         height: 72,
@@ -96,7 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Sign in to EduTask Pro',
+                        'Sign in to TaskTrack',
                         style: GoogleFonts.outfit(
                           color: const Color(0xFF64748B),
                           fontSize: 15,
@@ -200,7 +211,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             decoration: InputDecoration(
                               labelText: 'Email Address',
                               labelStyle: GoogleFonts.outfit(color: const Color(0xFF64748B)),
-                              hintText: 'your.email@mountzion.ac.in',
+                              hintText: 'your.email@institution.edu',
                               hintStyle: GoogleFonts.outfit(color: const Color(0xFF64748B).withValues(alpha: 0.5)),
                               prefixIcon: const Icon(
                                   Icons.email_outlined,
@@ -225,8 +236,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                             validator: (value) {
-                              if (value == null || value.isEmpty || !value.endsWith('@mountzion.ac.in')) {
-                                return 'Please use your official Mount Zion College email address.';
+                              if (value == null || value.isEmpty || !value.contains('@')) {
+                                return 'Please enter a valid email address.';
                               }
                               return null;
                             },
@@ -330,9 +341,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: FadeIn(
                   delay: const Duration(milliseconds: 800),
                   child: Text(
-                    'Secured by EduTask Pro © 2026',
+                    'Smart Task Management System',
+                    textAlign: TextAlign.center,
                     style: GoogleFonts.outfit(
-                      color: const Color(0xFF64748B).withValues(alpha: 0.5),
+                      color: const Color(0xFF64748B).withValues(alpha: 0.6),
                       fontSize: 12,
                     ),
                   ),

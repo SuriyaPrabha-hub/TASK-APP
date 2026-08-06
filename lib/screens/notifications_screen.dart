@@ -2,31 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../services/dummy_data_service.dart';
+import 'package:provider/provider.dart';
+import '../providers/task_provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../utils/helpers.dart';
 
-class NotificationsScreen extends StatefulWidget {
+class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
 
   @override
-  State<NotificationsScreen> createState() => _NotificationsScreenState();
-}
-
-class _NotificationsScreenState extends State<NotificationsScreen> {
-  late List<bool> _readStates;
-
-  @override
-  void initState() {
-    super.initState();
-    _readStates = DummyDataService.notifications.map((n) => n.isRead).toList();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final notifications = DummyDataService.notifications;
-    final unread = _readStates.where((r) => !r).length;
+    final provider = context.watch<TaskProvider>();
+    final notifications = provider.notifications;
+    final unread = notifications.where((n) => !n.isRead).length;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundDark,
@@ -62,11 +51,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         actions: [
           if (unread > 0)
             TextButton(
-              onPressed: () {
-                setState(() {
-                  _readStates = List.filled(notifications.length, true);
-                });
-              },
+              onPressed: () =>
+                  context.read<TaskProvider>().markAllNotificationsRead(),
               child: Text(
                 'Mark all read',
                 style: GoogleFonts.outfit(
@@ -87,7 +73,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 itemCount: notifications.length,
                 itemBuilder: (context, index) {
                   final notif = notifications[index];
-                  final isRead = _readStates[index];
                   final color = AppHelpers.notificationColor(notif.type);
                   final icon = AppHelpers.notificationIcon(notif.type);
 
@@ -99,17 +84,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       child: FadeInAnimation(
                         child: GestureDetector(
                           onTap: () {
-                            setState(() => _readStates[index] = true);
+                            context
+                                .read<TaskProvider>()
+                                .markNotificationRead(notif.id);
                             if (notif.taskId != null) {
-                              final task = DummyDataService.tasks
-                                  .firstWhere((t) => t.id == notif.taskId,
-                                      orElse: () =>
-                                          DummyDataService.tasks.first);
-                              Navigator.pushNamed(
-                                context,
-                                AppRoutes.taskDetail,
-                                arguments: task,
-                              );
+                              final tasks = context.read<TaskProvider>().tasks;
+                              final task = tasks
+                                  .where((t) => t.id == notif.taskId)
+                                  .toList();
+                              if (task.isNotEmpty) {
+                                Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.taskDetail,
+                                  arguments: task.first,
+                                );
+                              }
                             }
                           },
                           child: AnimatedContainer(
@@ -118,15 +107,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                 horizontal: 16, vertical: 4),
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: isRead
+                              color: notif.isRead
                                   ? AppColors.backgroundCard
                                   : color.withValues(alpha: 0.06),
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: isRead
+                                color: notif.isRead
                                     ? AppColors.glassBorder
                                     : color.withValues(alpha: 0.25),
-                                width: isRead ? 1 : 1.5,
+                                width: notif.isRead ? 1 : 1.5,
                               ),
                             ),
                             child: Row(
@@ -153,14 +142,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                               notif.title,
                                               style: GoogleFonts.outfit(
                                                 color: AppColors.textPrimary,
-                                                fontWeight: isRead
+                                                fontWeight: notif.isRead
                                                     ? FontWeight.w500
                                                     : FontWeight.w700,
                                                 fontSize: 14,
                                               ),
                                             ),
                                           ),
-                                          if (!isRead)
+                                          if (!notif.isRead)
                                             Container(
                                               width: 8,
                                               height: 8,
@@ -237,17 +226,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 color: AppColors.textMuted, size: 64),
             const SizedBox(height: 16),
             Text(
-              'No notifications',
+              'You\'re all caught up!',
               style: GoogleFonts.outfit(
                 color: AppColors.textSecondary,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
               ),
             ),
+            const SizedBox(height: 6),
             Text(
-              'You\'re all caught up!',
+              'No notifications yet.\nThey will appear when you assign tasks.',
+              textAlign: TextAlign.center,
               style: GoogleFonts.outfit(
-                  color: AppColors.textMuted, fontSize: 13),
+                  color: AppColors.textMuted, fontSize: 13, height: 1.5),
             ),
           ],
         ),
