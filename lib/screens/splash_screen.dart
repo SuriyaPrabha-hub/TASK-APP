@@ -154,8 +154,10 @@ class _SplashScreenState extends State<SplashScreen>
                               builder: (context, value, child) {
                                 return LinearProgressIndicator(
                                   value: value,
-                                  backgroundColor: AppColors.glassBorder,
-                                  valueColor: const AlwaysStoppedAnimation<Color>(
+                                  backgroundColor:
+                                      AppColors.primaryBlue.withValues(alpha: 0.1),
+                                  valueColor:
+                                      const AlwaysStoppedAnimation<Color>(
                                     AppColors.primaryBlue,
                                   ),
                                   minHeight: 4,
@@ -168,7 +170,7 @@ class _SplashScreenState extends State<SplashScreen>
                         Text(
                           'Loading your workspace...',
                           style: GoogleFonts.outfit(
-                            color: AppColors.textMuted,
+                            color: AppColors.textSecondary,
                             fontSize: 13,
                           ),
                         ),

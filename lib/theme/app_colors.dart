@@ -15,7 +15,7 @@ class AppColors {
   );
 
   static const LinearGradient cardGradient = LinearGradient(
-    colors: [Color(0xFFFFFFFF), Color(0xFFF8FBFF)],
+    colors: [Color(0xFF2563EB), Color(0xFF7C3AED)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -32,39 +32,14 @@ class AppColors {
     end: Alignment.bottomCenter,
   );
 
-  // Background Colors
-  static const Color backgroundDark = Color(0xFFFFFFFF); // Legacy alias mapped to White
-  static const Color backgroundLight = Color(0xFFF8FBFF);
-  static const Color backgroundWhite = Color(0xFFFFFFFF);
+  // Background
+  static const Color backgroundDark = Color(0xFFF8FBFF); // Was dark, now light blueish
   static const Color backgroundCard = Color(0xFFFFFFFF);
   static const Color backgroundElevated = Color(0xFFF1F5F9);
 
-  // Glassmorphism & Borders
-  static const Color glassSurface = Color(0xFAFFFFFF);
+  // Surface / Glass
+  static const Color glassSurface = Color(0xE6FFFFFF); // White with 90% opacity
   static const Color glassBorder = Color(0xFFD6E4FF);
-  static const Color inputBorder = Color(0xFFD6E4FF);
-
-  // Soft Blue Shadows
-  static const List<BoxShadow> softShadow = [
-    BoxShadow(
-      color: Color(0x0F2563EB),
-      blurRadius: 16,
-      offset: Offset(0, 4),
-    ),
-    BoxShadow(
-      color: Color(0x0A2563EB),
-      blurRadius: 32,
-      offset: Offset(0, 8),
-    ),
-  ];
-
-  static const List<BoxShadow> buttonShadow = [
-    BoxShadow(
-      color: Color(0x332563EB),
-      blurRadius: 12,
-      offset: Offset(0, 4),
-    ),
-  ];
 
   // Priority Colors
   static const Color priorityHigh = Color(0xFFEF4444);
@@ -89,9 +64,9 @@ class AppColors {
   static const Color statusRejectedBg = Color(0xFFF1F5F9);
 
   // Text Colors
-  static const Color textPrimary = Color(0xFF1E293B);   // Slate 800
-  static const Color textSecondary = Color(0xFF64748B); // Slate 500
-  static const Color textMuted = Color(0xFF94A3B8);     // Slate 400
+  static const Color textPrimary = Color(0xFF1E293B);
+  static const Color textSecondary = Color(0xFF64748B);
+  static const Color textMuted = Color(0xFF94A3B8);
 
   // Chart Colors
   static const List<Color> chartColors = [

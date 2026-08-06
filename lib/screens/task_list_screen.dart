@@ -25,7 +25,6 @@ class _TaskListScreenState extends State<TaskListScreen>
   late TabController _tabController;
   String _searchQuery = '';
   String _filterPriority = 'All';
-  bool _isLoading = true;
   final TextEditingController _searchController = TextEditingController();
 
   final List<String> _statusTabs = [
@@ -41,8 +40,6 @@ class _TaskListScreenState extends State<TaskListScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: _statusTabs.length, vsync: this);
-    Future.delayed(const Duration(milliseconds: 300),
-        () => mounted ? setState(() => _isLoading = false) : null);
   }
 
   @override
@@ -68,6 +65,10 @@ class _TaskListScreenState extends State<TaskListScreen>
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<TaskProvider>();
+    final allTasks = provider.tasks;
+    final isLoading = provider.isLoading;
+
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
       drawer: const AppDrawer(),
@@ -212,69 +213,103 @@ class _TaskListScreenState extends State<TaskListScreen>
 
             const SizedBox(height: 14),
 
-            // Task List
-            Expanded(
-              child: _isLoading
-                  ? ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: 5,
-                      itemBuilder: (_, __) => const ShimmerTaskCard(),
-                    )
-                  : Builder(
-                      builder: (context) {
-                        final allTasks = context.watch<TaskProvider>().tasks;
-                        return TabBarView(
-                          controller: _tabController,
-                          children: _statusTabs.map((status) {
-                            final tasks = _filteredTasks(allTasks, status);
-                            if (tasks.isEmpty) {
-                              if (allTasks.isEmpty) {
-                                return EmptyStateWidget(
-                                  icon: Icons.assignment_outlined,
-                                  title: 'No Tasks Yet',
-                                  message: 'Tap "+ New Task" to create your first task.',
-                                  actionLabel: 'New Task',
-                                  onAction: () => Navigator.pushNamed(
-                                      context, AppRoutes.assignTask),
-                                );
-                              }
-                              return const EmptyStateWidget(
-                                icon: Icons.search_off_rounded,
-                                title: 'Nothing Found',
-                                message: 'No matching tasks found for your current filter.',
-                              );
-                            }
-                            return AnimationLimiter(
-                              child: ListView.builder(
-                                physics: const BouncingScrollPhysics(),
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                                itemCount: tasks.length,
-                                itemBuilder: (context, index) {
-                                  return AnimationConfiguration.staggeredList(
-                                    position: index,
-                                    duration:
-                                        const Duration(milliseconds: 350),
-                                    child: SlideAnimation(
-                                      verticalOffset: 20,
-                                      child: FadeInAnimation(
-                                        child: TaskCard(
-                                          task: tasks[index],
-                                          onTap: () => Navigator.pushNamed(
-                                            context,
-                                            AppRoutes.taskDetail,
-                                            arguments: tasks[index],
-                                          ),
-                                        ),
-                                      ),
+          // Task List
+          Expanded(
+            child: isLoading
+                ? ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: 5,
+                    itemBuilder: (_, __) => const ShimmerTaskCard(),
+                  )
+                : TabBarView(
+                    controller: _tabController,
+                    children: _statusTabs.map((status) {
+                      final tasks = _filteredTasks(allTasks, status);
+                      if (tasks.isEmpty) {
+                        return _buildEmptyState();
+                      }
+                      return AnimationLimiter(
+                        child: ListView.builder(
+                          physics: const BouncingScrollPhysics(),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          itemCount: tasks.length,
+                          itemBuilder: (context, index) {
+                            return AnimationConfiguration.staggeredList(
+                              position: index,
+                              duration:
+                                  const Duration(milliseconds: 350),
+                              child: SlideAnimation(
+                                verticalOffset: 20,
+                                child: FadeInAnimation(
+                                  child: TaskCard(
+                                    task: tasks[index],
+                                    onTap: () => Navigator.pushNamed(
+                                      context,
+                                      AppRoutes.taskDetail,
+                                      arguments: tasks[index],
                                     ),
                                   );
                                 },
                               ),
                             );
-                          }).toList(),
-                        );
-                      },
-                    ),
+                          },
+                        ),
+                      );
+                    }).toList(),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: FadeIn(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.assignment_outlined,
+                  color: AppColors.primaryBlue, size: 56),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'No Tasks Yet',
+              style: GoogleFonts.outfit(
+                color: AppColors.textPrimary,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Tap "+ New Task"',
+              style: GoogleFonts.outfit(
+                  color: AppColors.textMuted, fontSize: 14),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryPurple,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () =>
+                  Navigator.pushNamed(context, AppRoutes.assignTask),
+              icon: const Icon(Icons.add_rounded, color: Colors.white),
+              label: Text(
+                '+ New Task',
+                style: GoogleFonts.outfit(
+                    color: Colors.white, fontWeight: FontWeight.w600),
+              ),
             ),
           ],
         ),

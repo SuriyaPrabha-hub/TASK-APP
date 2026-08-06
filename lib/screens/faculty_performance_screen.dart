@@ -4,7 +4,6 @@ import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 import 'package:provider/provider.dart';
-import '../models/user_model.dart';
 import '../providers/task_provider.dart';
 import '../theme/app_colors.dart';
 import '../widgets/glass_card.dart';
@@ -22,8 +21,8 @@ class FacultyPerformanceScreen extends StatefulWidget {
 class _FacultyPerformanceScreenState extends State<FacultyPerformanceScreen> {
   String _sortBy = 'score';
 
-  List<UserModel> _getSortedFaculty(List<UserModel> rawList) {
-    final list = List<UserModel>.from(rawList);
+  List _getSortedFaculty(List faculty) {
+    final list = List.from(faculty);
     if (_sortBy == 'score') {
       list.sort((a, b) => b.performanceScore.compareTo(a.performanceScore));
     } else if (_sortBy == 'tasks') {
@@ -37,34 +36,69 @@ class _FacultyPerformanceScreenState extends State<FacultyPerformanceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final rawFaculty = context.watch<TaskProvider>().facultyList;
-    final sortedFaculty = _getSortedFaculty(rawFaculty);
+    final rawFaculty = context.watch<TaskProvider>().faculty;
 
-    if (sortedFaculty.isEmpty) {
+    if (rawFaculty.isEmpty) {
       return Scaffold(
-        backgroundColor: AppColors.backgroundWhite,
+        backgroundColor: AppColors.backgroundDark,
         appBar: AppBar(
-          backgroundColor: AppColors.backgroundWhite,
+          backgroundColor: AppColors.backgroundDark,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
+            icon: const Icon(Icons.arrow_back_rounded,
+                color: AppColors.textPrimary),
             onPressed: () => Navigator.pop(context),
           ),
           title: Text(
             'Faculty Performance',
             style: GoogleFonts.outfit(
               color: AppColors.textPrimary,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
-        body: const EmptyStateWidget(
-          icon: Icons.leaderboard_outlined,
-          title: 'No Faculty Added',
-          message: 'Add faculty members to track their performance metrics.',
+        body: Center(
+          child: FadeIn(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryBlue.withValues(alpha: 0.08),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.leaderboard_outlined,
+                        color: AppColors.primaryBlue, size: 56),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'No Performance Data',
+                    style: GoogleFonts.outfit(
+                      color: AppColors.textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Performance metrics will appear once\nfaculty members are added and tasks assigned.',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.outfit(
+                        color: AppColors.textMuted,
+                        fontSize: 13,
+                        height: 1.5),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       );
     }
 
+    final sortedFaculty = _getSortedFaculty(rawFaculty);
     final topPerformer = sortedFaculty.first;
 
     return Scaffold(

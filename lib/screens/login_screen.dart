@@ -20,8 +20,8 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
-  String _selectedRole = 'HOD';
-  final List<String> _roles = ['HOD', 'Faculty', 'Admin'];
+  String _selectedRole = 'Principal';
+  final List<String> _roles = ['Principal', 'HOD', 'Faculty'];
 
   @override
   void dispose() {
@@ -56,20 +56,38 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-          gradient: AppColors.backgroundGradient,
+          gradient: LinearGradient(
+            colors: [Color(0xFFFFFFFF), Color(0xFFF8FBFF), Color(0xFFEAF4FF)],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
         ),
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
-              children: [
-                const SizedBox(height: 40),
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 40),
 
                 // Header
                 FadeInDown(
                   duration: const Duration(milliseconds: 700),
                   child: Column(
                     children: [
+                      Text(
+                        'Task Management System',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.outfit(
+                          color: const Color(0xFF1E293B),
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
                       Container(
                         width: 72,
                         height: 72,
@@ -88,16 +106,16 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text(
                         'Welcome Back!',
                         style: GoogleFonts.outfit(
-                          color: AppColors.textPrimary,
+                          color: const Color(0xFF1E293B),
                           fontSize: 30,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Sign in to EduTask Pro',
+                        'Sign in to TaskTrack',
                         style: GoogleFonts.outfit(
-                          color: AppColors.textSecondary,
+                          color: const Color(0xFF64748B),
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
                         ),
@@ -115,10 +133,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: AppColors.backgroundWhite,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: AppColors.glassBorder),
-                      boxShadow: AppColors.softShadow,
+                      color: Colors.white.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(color: Colors.white),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF2563EB).withValues(alpha: 0.08),
+                          blurRadius: 30,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
                     ),
                     child: Form(
                       key: _formKey,
@@ -129,7 +153,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           Text(
                             'Login As',
                             style: GoogleFonts.outfit(
-                              color: AppColors.textSecondary,
+                              color: const Color(0xFF64748B),
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
@@ -155,13 +179,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                           : null,
                                       color: isSelected
                                           ? null
-                                          : AppColors.backgroundElevated,
+                                          : Colors.white,
                                       borderRadius:
                                           BorderRadius.circular(20),
                                       border: Border.all(
                                         color: isSelected
                                             ? Colors.transparent
-                                            : AppColors.glassBorder,
+                                            : const Color(0xFFD6E4FF),
                                       ),
                                     ),
                                     child: Center(
@@ -170,7 +194,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         style: GoogleFonts.outfit(
                                           color: isSelected
                                               ? Colors.white
-                                              : AppColors.textSecondary,
+                                              : const Color(0xFF64748B),
                                           fontWeight: FontWeight.w600,
                                           fontSize: 13,
                                         ),
@@ -189,17 +213,38 @@ class _LoginScreenState extends State<LoginScreen> {
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
                             style: GoogleFonts.outfit(
-                                color: AppColors.textPrimary),
-                            decoration: const InputDecoration(
+                                color: const Color(0xFF1E293B)),
+                            cursorColor: AppColors.primaryBlue,
+                            decoration: InputDecoration(
                               labelText: 'Email Address',
-                              hintText: 'your.email@institution.edu.in',
-                              prefixIcon: Icon(
+                              labelStyle: GoogleFonts.outfit(color: const Color(0xFF64748B)),
+                              hintText: 'your.email@institution.edu',
+                              hintStyle: GoogleFonts.outfit(color: const Color(0xFF64748B).withValues(alpha: 0.5)),
+                              prefixIcon: const Icon(
                                   Icons.email_outlined,
-                                  color: AppColors.primaryBlue),
+                                  color: Color(0xFF64748B)),
+                              filled: true,
+                              fillColor: Colors.white,
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color: Color(0xFFD6E4FF)),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color: AppColors.primaryBlue),
+                              ),
+                              errorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color: Colors.redAccent),
+                              ),
+                              focusedErrorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color: Colors.redAccent),
+                              ),
                             ),
                             validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter your email';
+                              if (value == null || value.isEmpty || !value.contains('@')) {
+                                return 'Please enter a valid email address.';
                               }
                               return null;
                             },
@@ -212,26 +257,47 @@ class _LoginScreenState extends State<LoginScreen> {
                             controller: _passwordController,
                             obscureText: _obscurePassword,
                             style: GoogleFonts.outfit(
-                                color: AppColors.textPrimary),
+                                color: const Color(0xFF1E293B)),
+                            cursorColor: AppColors.primaryBlue,
                             decoration: InputDecoration(
                               labelText: 'Password',
+                              labelStyle: GoogleFonts.outfit(color: const Color(0xFF64748B)),
                               hintText: '••••••••',
+                              hintStyle: GoogleFonts.outfit(color: const Color(0xFF64748B).withValues(alpha: 0.5)),
                               prefixIcon: const Icon(Icons.lock_outline,
-                                  color: AppColors.primaryBlue),
+                                  color: Color(0xFF64748B)),
                               suffixIcon: IconButton(
                                 icon: Icon(
                                   _obscurePassword
                                       ? Icons.visibility_off_outlined
                                       : Icons.visibility_outlined,
-                                  color: AppColors.textMuted,
+                                  color: const Color(0xFF64748B),
                                 ),
                                 onPressed: () => setState(
                                     () => _obscurePassword = !_obscurePassword),
                               ),
+                              filled: true,
+                              fillColor: Colors.white,
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color: Color(0xFFD6E4FF)),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color: AppColors.primaryBlue),
+                              ),
+                              errorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color: Colors.redAccent),
+                              ),
+                              focusedErrorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color: Colors.redAccent),
+                              ),
                             ),
                             validator: (value) {
                               if (value == null || value.isEmpty) {
-                                return 'Please enter your password';
+                                return 'Please enter your password.';
                               }
                               return null;
                             },
@@ -272,25 +338,30 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 30),
-
-                FadeIn(
-                  delay: const Duration(milliseconds: 600),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16, top: 8),
+                child: FadeIn(
+                  delay: const Duration(milliseconds: 800),
                   child: Text(
-                    'Secured by EduTask Pro © 2025',
+                    'Smart Task Management System',
+                    textAlign: TextAlign.center,
                     style: GoogleFonts.outfit(
-                      color: AppColors.textMuted,
+                      color: const Color(0xFF64748B).withValues(alpha: 0.6),
                       fontSize: 12,
                     ),
                   ),
                 ),
-
-                const SizedBox(height: 24),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+
 }

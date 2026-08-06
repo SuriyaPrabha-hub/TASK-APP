@@ -39,7 +39,13 @@ class TaskCard extends StatelessWidget {
                 : AppColors.glassBorder,
             width: 1,
           ),
-          boxShadow: AppColors.softShadow,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primaryBlue.withValues(alpha: 0.08),
+              blurRadius: 10,
+              offset: const Offset(0, 8),
+            ),
+          ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(24),

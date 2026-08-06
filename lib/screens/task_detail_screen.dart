@@ -22,12 +22,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final argsTask = ModalRoute.of(context)!.settings.arguments as TaskModel;
+    final taskArg = ModalRoute.of(context)!.settings.arguments as TaskModel;
+    // Watch task from provider for reactive updates
     final allTasks = context.watch<TaskProvider>().tasks;
-    final taskIndex = allTasks.indexWhere((t) => t.id == argsTask.id);
-    final task = taskIndex != -1 ? allTasks[taskIndex] : argsTask;
+    final task = allTasks.firstWhere((t) => t.id == taskArg.id, orElse: () => taskArg);
 
-    _selectedStatus = task.status;
+    _selectedStatus ??= task.status;
+    final priorityColor = AppHelpers.priorityColor(task.priority);
 
     return Scaffold(
       backgroundColor: AppColors.backgroundWhite,
@@ -44,10 +45,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               child: Container(
                 margin: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: AppColors.primaryBlue.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                child: const Icon(Icons.arrow_back_rounded, color: AppColors.primaryBlue),
               ),
             ),
             actions: [
@@ -55,16 +56,13 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 onTap: () => _confirmDelete(context, task),
                 child: Container(
                   margin: const EdgeInsets.only(right: 8, top: 8, bottom: 8),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
-                    color: Colors.red.withValues(alpha: 0.25),
+                    color: AppColors.priorityHigh.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.delete_outline_rounded, color: Colors.white, size: 18),
-                    ],
-                  ),
+                  child: const Icon(Icons.delete_outline_rounded,
+                      color: AppColors.priorityHigh, size: 20),
                 ),
               ),
               GestureDetector(
@@ -73,18 +71,18 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                   margin: const EdgeInsets.only(right: 12, top: 8, bottom: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.25),
+                    color: AppColors.primaryBlue.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     children: [
                       const Icon(Icons.edit_rounded,
-                          color: Colors.white, size: 16),
+                          color: AppColors.primaryBlue, size: 16),
                       const SizedBox(width: 4),
                       Text(
                         'Update',
                         style: GoogleFonts.outfit(
-                          color: Colors.white,
+                          color: AppColors.primaryBlue,
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
                         ),
@@ -96,8 +94,16 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             ],
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
-                decoration: const BoxDecoration(
-                  gradient: AppColors.primaryGradient,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      priorityColor.withValues(alpha: 0.15),
+                      AppColors.primaryPurple.withValues(alpha: 0.05),
+                      AppColors.backgroundDark,
+                    ],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 90, 20, 20),
@@ -116,9 +122,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       Text(
                         task.title,
                         style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -424,6 +430,43 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     );
   }
 
+  void _confirmDelete(BuildContext context, TaskModel task) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.backgroundCard,
+        title: Text(
+          'Delete Task',
+          style: GoogleFonts.outfit(
+              color: AppColors.textPrimary, fontWeight: FontWeight.bold),
+        ),
+        content: Text(
+          'Are you sure you want to delete "${task.title}"?',
+          style: GoogleFonts.outfit(color: AppColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Cancel',
+                style: GoogleFonts.outfit(color: AppColors.textMuted)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.priorityHigh),
+            onPressed: () {
+              Navigator.pop(ctx);
+              context.read<TaskProvider>().deleteTask(task.id);
+              Navigator.pop(context);
+              AppHelpers.showSnackBar(context, 'Task deleted');
+            },
+            child:
+                Text('Delete', style: GoogleFonts.outfit(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showUpdateStatusSheet(BuildContext context, TaskModel task) {
     final statuses = [
       {'key': 'pending', 'label': 'Pending'},
@@ -440,14 +483,50 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.glassBorder,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'Update Status',
+              style: GoogleFonts.outfit(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ...statuses.map((status) {
+              final selected = _selectedStatus == status;
+              final color = AppHelpers.statusColor(status);
+              final icon = AppHelpers.statusIcon(status);
+              final label = AppHelpers.statusLabel(status);
+              return GestureDetector(
+                onTap: () {
+                  setState(() => _selectedStatus = status);
+                  final updatedTask = task.copyWith(
+                    status: status,
+                    progressPercentage:
+                        status == 'completed' ? 100 : task.progressPercentage,
+                  );
+                  context.read<TaskProvider>().updateTask(updatedTask);
+                  Navigator.pop(ctx);
+                  AppHelpers.showSnackBar(
+                      context, 'Status updated to $label');
+                },
                 child: Container(
                   width: 40,
                   height: 4,

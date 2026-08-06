@@ -18,11 +18,11 @@ import 'screens/faculty_performance_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/settings_screen.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
     ChangeNotifierProvider(
-      create: (_) => TaskProvider()..init(),
+      create: (_) => TaskProvider(),
       child: const MyApp(),
     ),
   );

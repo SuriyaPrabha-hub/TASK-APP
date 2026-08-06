@@ -61,7 +61,7 @@ class _StatCardState extends State<StatCard>
       child: ScaleTransition(
         scale: _scaleAnim,
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: AppColors.backgroundWhite,
             borderRadius: BorderRadius.circular(24),
@@ -73,17 +73,18 @@ class _StatCardState extends State<StatCard>
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: widget.color.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(14),
+                      color: widget.color.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(widget.icon, color: widget.color, size: 22),
+                    child: Icon(widget.icon, color: widget.color, size: 18),
                   ),
                   if (widget.percentChange != null)
                     Container(
@@ -123,32 +124,38 @@ class _StatCardState extends State<StatCard>
                     ),
                 ],
               ),
-              const Spacer(),
-              Text(
-                widget.value,
-                style: GoogleFonts.outfit(
-                  color: AppColors.textPrimary,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
+              const SizedBox(height: 6),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  widget.value,
+                  style: GoogleFonts.outfit(
+                    color: AppColors.textPrimary,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              const SizedBox(height: 2),
               Text(
                 widget.label,
                 style: GoogleFonts.outfit(
                   color: AppColors.textSecondary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               if (widget.subtitle != null) ...[
-                const SizedBox(height: 2),
                 Text(
                   widget.subtitle!,
                   style: GoogleFonts.outfit(
                     color: AppColors.textMuted,
-                    fontSize: 11,
+                    fontSize: 10,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ],

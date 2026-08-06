@@ -42,12 +42,18 @@ class GlassCard extends StatelessWidget {
           color: color ?? AppColors.backgroundWhite,
           gradient: gradient,
           borderRadius: BorderRadius.circular(borderRadius),
-          border: border ??
-              Border.all(
-                color: gradient != null ? Colors.transparent : AppColors.glassBorder,
-                width: 1,
-              ),
-          boxShadow: shadows ?? AppColors.softShadow,
+          border: Border.all(
+            color: AppColors.glassBorder,
+            width: 1,
+          ),
+          boxShadow: shadows ??
+              [
+                BoxShadow(
+                  color: AppColors.primaryBlue.withValues(alpha: 0.08),
+                  blurRadius: 16,
+                  offset: const Offset(0, 8),
+                ),
+              ],
         ),
         child: child,
       ),

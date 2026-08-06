@@ -48,32 +48,16 @@ class NotificationsScreen extends StatelessWidget {
           ],
         ),
         actions: [
-          if (notifications.isNotEmpty)
-            PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert_rounded, color: AppColors.textPrimary),
-              color: AppColors.backgroundWhite,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: AppColors.glassBorder),
-              ),
-              onSelected: (value) {
-                if (value == 'mark_all') {
-                  context.read<TaskProvider>().markAllNotificationsRead();
-                } else if (value == 'clear_all') {
-                  context.read<TaskProvider>().clearNotifications();
-                }
-              },
-              itemBuilder: (_) => [
-                PopupMenuItem(
-                  value: 'mark_all',
-                  child: Row(
-                    children: [
-                      const Icon(Icons.done_all_rounded, color: AppColors.primaryBlue, size: 18),
-                      const SizedBox(width: 8),
-                      Text('Mark all read',
-                          style: GoogleFonts.outfit(color: AppColors.textPrimary)),
-                    ],
-                  ),
+          if (unread > 0)
+            TextButton(
+              onPressed: () =>
+                  context.read<TaskProvider>().markAllNotificationsRead(),
+              child: Text(
+                'Mark all read',
+                style: GoogleFonts.outfit(
+                  color: AppColors.primaryBlue,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
                 ),
                 PopupMenuItem(
                   value: 'clear_all',
@@ -91,41 +75,58 @@ class NotificationsScreen extends StatelessWidget {
             ),
         ],
       ),
-      body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
-        child: notifications.isEmpty
-            ? const EmptyStateWidget(
-                icon: Icons.notifications_none_rounded,
-                title: 'All Caught Up!',
-                message:
-                    "No notifications yet. They'll appear here when tasks are assigned or updated.",
-              )
-            : AnimationLimiter(
-                child: ListView.builder(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  itemCount: notifications.length,
-                  itemBuilder: (context, index) {
-                    final notif = notifications[index];
-                    final color = AppHelpers.notificationColor(notif.type);
-                    final icon = AppHelpers.notificationIcon(notif.type);
+      body: notifications.isEmpty
+          ? _buildEmptyState()
+          : AnimationLimiter(
+              child: ListView.builder(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                itemCount: notifications.length,
+                itemBuilder: (context, index) {
+                  final notif = notifications[index];
+                  final color = AppHelpers.notificationColor(notif.type);
+                  final icon = AppHelpers.notificationIcon(notif.type);
 
-                    return AnimationConfiguration.staggeredList(
-                      position: index,
-                      duration: const Duration(milliseconds: 350),
-                      child: SlideAnimation(
-                        horizontalOffset: 30,
-                        child: FadeInAnimation(
-                          child: Dismissible(
-                            key: Key(notif.id),
-                            direction: DismissDirection.endToStart,
-                            background: Container(
-                              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: AppColors.priorityHigh.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                    color: AppColors.priorityHigh.withValues(alpha: 0.3)),
+                  return AnimationConfiguration.staggeredList(
+                    position: index,
+                    duration: const Duration(milliseconds: 350),
+                    child: SlideAnimation(
+                      horizontalOffset: 30,
+                      child: FadeInAnimation(
+                        child: GestureDetector(
+                          onTap: () {
+                            context
+                                .read<TaskProvider>()
+                                .markNotificationRead(notif.id);
+                            if (notif.taskId != null) {
+                              final tasks = context.read<TaskProvider>().tasks;
+                              final task = tasks
+                                  .where((t) => t.id == notif.taskId)
+                                  .toList();
+                              if (task.isNotEmpty) {
+                                Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.taskDetail,
+                                  arguments: task.first,
+                                );
+                              }
+                            }
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
+                            margin: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 4),
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: notif.isRead
+                                  ? AppColors.backgroundCard
+                                  : color.withValues(alpha: 0.06),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: notif.isRead
+                                    ? AppColors.glassBorder
+                                    : color.withValues(alpha: 0.25),
+                                width: notif.isRead ? 1 : 1.5,
                               ),
                               alignment: Alignment.centerRight,
                               padding: const EdgeInsets.only(right: 16),
@@ -170,14 +171,36 @@ class NotificationsScreen extends StatelessWidget {
                                   ),
                                   boxShadow: AppColors.softShadow,
                                 ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                        color: color.withValues(alpha: 0.12),
-                                        borderRadius: BorderRadius.circular(12),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              notif.title,
+                                              style: GoogleFonts.outfit(
+                                                color: AppColors.textPrimary,
+                                                fontWeight: notif.isRead
+                                                    ? FontWeight.w500
+                                                    : FontWeight.w700,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ),
+                                          if (!notif.isRead)
+                                            Container(
+                                              width: 8,
+                                              height: 8,
+                                              decoration: BoxDecoration(
+                                                color: color,
+                                                shape: BoxShape.circle,
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                       child: Icon(icon, color: color, size: 18),
                                     ),
@@ -260,10 +283,40 @@ class NotificationsScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  );
+                },
               ),
+            ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: FadeIn(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.notifications_none_rounded,
+                color: AppColors.textMuted, size: 64),
+            const SizedBox(height: 16),
+            Text(
+              'You\'re all caught up!',
+              style: GoogleFonts.outfit(
+                color: AppColors.textSecondary,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'No notifications yet.\nThey will appear when you assign tasks.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.outfit(
+                  color: AppColors.textMuted, fontSize: 13, height: 1.5),
+            ),
+          ],
+        ),
       ),
     );
   }
