@@ -12,6 +12,7 @@ class GlassCard extends StatelessWidget {
   final double? height;
   final VoidCallback? onTap;
   final List<BoxShadow>? shadows;
+  final Border? border;
 
   const GlassCard({
     super.key,
@@ -25,6 +26,7 @@ class GlassCard extends StatelessWidget {
     this.height,
     this.onTap,
     this.shadows,
+    this.border,
   });
 
   @override
@@ -35,9 +37,9 @@ class GlassCard extends StatelessWidget {
         width: width,
         height: height,
         margin: margin,
-        padding: padding ?? const EdgeInsets.all(16),
+        padding: padding ?? const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: color ?? AppColors.glassSurface,
+          color: color ?? AppColors.backgroundWhite,
           gradient: gradient,
           borderRadius: BorderRadius.circular(borderRadius),
           border: Border.all(

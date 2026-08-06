@@ -7,6 +7,7 @@ import '../providers/task_provider.dart';
 import '../theme/app_colors.dart';
 import '../widgets/glass_card.dart';
 import '../widgets/section_header.dart';
+import '../widgets/empty_state_widget.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
@@ -38,11 +39,13 @@ class _ReportsScreenState extends State<ReportsScreen>
     final total = stats['total']!;
     final completed = stats['completed']!;
     final completionRate = total > 0 ? (completed / total * 100).toInt() : 0;
+    final monthlyData = provider.monthlyTaskData;
+    final perfData = provider.departmentPerformance;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundDark,
+      backgroundColor: AppColors.backgroundWhite,
       appBar: AppBar(
-        backgroundColor: AppColors.backgroundDark,
+        backgroundColor: AppColors.backgroundWhite,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded,
               color: AppColors.textPrimary),
@@ -52,7 +55,7 @@ class _ReportsScreenState extends State<ReportsScreen>
           'Reports',
           style: GoogleFonts.outfit(
             color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
           ),
         ),
         bottom: TabBar(
@@ -246,16 +249,11 @@ class _ReportsScreenState extends State<ReportsScreen>
                         sectionsSpace: 3,
                         centerSpaceRadius: 50,
                         sections: [
-                          _pieSection('Completed', stats['completed']!,
-                              AppColors.statusCompleted),
-                          _pieSection('Pending', stats['pending']!,
-                              AppColors.statusPending),
-                          _pieSection('In Progress', stats['inProgress']!,
-                              AppColors.statusInProgress),
-                          _pieSection('Overdue', stats['overdue']!,
-                              AppColors.statusOverdue),
-                          _pieSection('Rejected', stats['rejected']!,
-                              AppColors.statusRejected),
+                          _pieSection('Completed', stats['completed']!, AppColors.statusCompleted),
+                          _pieSection('Pending', stats['pending']!, AppColors.statusPending),
+                          _pieSection('In Progress', stats['inProgress']!, AppColors.statusInProgress),
+                          _pieSection('Overdue', stats['overdue']!, AppColors.statusOverdue),
+                          _pieSection('Rejected', stats['rejected']!, AppColors.statusRejected),
                         ],
                         borderData: FlBorderData(show: false),
                         pieTouchData: PieTouchData(enabled: true),
@@ -473,7 +471,7 @@ class _ReportsScreenState extends State<ReportsScreen>
                                   FlDotCirclePainter(
                                 radius: 4,
                                 color: AppColors.primaryBlue,
-                                strokeColor: AppColors.backgroundDark,
+                                strokeColor: AppColors.backgroundWhite,
                                 strokeWidth: 2,
                               ),
                             ),
@@ -502,7 +500,7 @@ class _ReportsScreenState extends State<ReportsScreen>
                                   FlDotCirclePainter(
                                 radius: 4,
                                 color: AppColors.statusCompleted,
-                                strokeColor: AppColors.backgroundDark,
+                                strokeColor: AppColors.backgroundWhite,
                                 strokeWidth: 2,
                               ),
                             ),
@@ -741,9 +739,10 @@ class _ReportsScreenState extends State<ReportsScreen>
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.backgroundCard,
-                  borderRadius: BorderRadius.circular(14),
+                  color: AppColors.backgroundWhite,
+                  borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: AppColors.glassBorder),
+                  boxShadow: AppColors.softShadow,
                 ),
                 child: Row(
                   children: [
@@ -887,7 +886,7 @@ class _ReportsScreenState extends State<ReportsScreen>
   PieChartSectionData _pieSection(String label, int value, Color color) {
     return PieChartSectionData(
       color: color,
-      value: value.toDouble(),
+      value: value > 0 ? value.toDouble() : 0.001,
       title: value > 0 ? '$value' : '',
       radius: 55,
       titleStyle: const TextStyle(

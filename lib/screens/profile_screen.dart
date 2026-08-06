@@ -11,6 +11,111 @@ import '../utils/app_routes.dart';
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
+  void _showEditProfile(BuildContext context) {
+    final provider = context.read<TaskProvider>();
+    final user = provider.currentUser;
+
+    final nameCtrl = TextEditingController(text: user.name);
+    final emailCtrl = TextEditingController(text: user.email);
+    final phoneCtrl = TextEditingController(text: user.phone);
+    final deptCtrl = TextEditingController(text: user.department);
+    final desigCtrl = TextEditingController(text: user.designation);
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: AppColors.backgroundWhite,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          padding: const EdgeInsets.all(24),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.glassBorder,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  'Edit Profile',
+                  style: GoogleFonts.outfit(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 20,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                _editField('Full Name', nameCtrl, Icons.person_outline_rounded),
+                _editField('Email', emailCtrl, Icons.email_outlined),
+                _editField('Phone', phoneCtrl, Icons.phone_outlined),
+                _editField('Department', deptCtrl, Icons.business_outlined),
+                _editField('Designation', desigCtrl, Icons.badge_outlined),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      await provider.updateProfile(
+                        name: nameCtrl.text.trim(),
+                        email: emailCtrl.text.trim(),
+                        phone: phoneCtrl.text.trim(),
+                        department: deptCtrl.text.trim(),
+                        designation: desigCtrl.text.trim(),
+                      );
+                      if (ctx.mounted) Navigator.pop(ctx);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryBlue,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    ),
+                    child: Text(
+                      'Save Changes',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _editField(String label, TextEditingController ctrl, IconData icon) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: TextField(
+        controller: ctrl,
+        style: GoogleFonts.outfit(color: AppColors.textPrimary),
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: GoogleFonts.outfit(color: AppColors.textSecondary),
+          prefixIcon: Icon(icon, color: AppColors.primaryBlue, size: 20),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = context.watch<TaskProvider>().currentUser;
@@ -169,6 +274,24 @@ class ProfileScreen extends StatelessWidget {
                       topLeft: Radius.circular(32),
                       topRight: Radius.circular(32),
                     ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Details sheet
+          Expanded(
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: AppColors.backgroundGradient,
+              ),
+              child: ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  FadeInUp(
+                    delay: const Duration(milliseconds: 200),
+                    child: _buildInfoCard(context, user),
                   ),
                   child: ListView(
                     padding: const EdgeInsets.all(24),
@@ -308,16 +431,62 @@ class ProfileScreen extends StatelessWidget {
                               ),
                             ),
                           ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  FadeInUp(
+                    delay: const Duration(milliseconds: 400),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.pushNamedAndRemoveUntil(
+                              context, AppRoutes.login, (_) => false);
+                        },
+                        icon: const Icon(Icons.logout_rounded, color: AppColors.statusOverdue),
+                        label: Text(
+                          'Logout',
+                          style: GoogleFonts.outfit(
+                              color: AppColors.statusOverdue, fontWeight: FontWeight.w600),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: AppColors.statusOverdue),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                         ),
                       ),
-                      const SizedBox(height: 30),
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 30),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoCard(BuildContext context, user) {
+    return GlassCard(
+      padding: const EdgeInsets.all(0),
+      child: Column(
+        children: [
+          _infoRow(Icons.email_outlined, 'Email', user.email),
+          _divider(),
+          _infoRow(Icons.phone_outlined, 'Phone',
+              user.phone.isNotEmpty ? user.phone : '—'),
+          _divider(),
+          _infoRow(Icons.badge_outlined, 'Role', user.role),
+          _divider(),
+          _infoRow(
+            Icons.calendar_today_outlined,
+            'Joined',
+            '${user.joinedDate.day}/${user.joinedDate.month}/${user.joinedDate.year}',
+          ),
+        ],
       ),
     );
   }
@@ -432,11 +601,11 @@ class ProfileScreen extends StatelessWidget {
     required String subtitle,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: AppColors.primaryBlue.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12),
@@ -475,7 +644,14 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMetricColumn(String label, String value, {Color? color}) {
+  Widget _divider() => Divider(
+        height: 1,
+        color: AppColors.glassBorder.withValues(alpha: 0.5),
+        indent: 16,
+        endIndent: 16,
+      );
+
+  Widget _metricCol(String label, String value, Color color) {
     return Column(
       children: [
         Text(

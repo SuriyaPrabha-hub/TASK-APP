@@ -19,14 +19,14 @@ class ShimmerLoader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: AppColors.backgroundCard,
-      highlightColor: AppColors.backgroundElevated,
+      baseColor: const Color(0xFFE2E8F0),
+      highlightColor: const Color(0xFFF1F5F9),
       child: Container(
         width: width,
         height: height,
         margin: margin,
         decoration: BoxDecoration(
-          color: AppColors.backgroundCard,
+          color: Colors.white,
           borderRadius: BorderRadius.circular(borderRadius),
         ),
       ),
@@ -40,14 +40,15 @@ class ShimmerTaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: AppColors.backgroundCard,
-      highlightColor: AppColors.backgroundElevated,
+      baseColor: const Color(0xFFE2E8F0),
+      highlightColor: const Color(0xFFF8FBFF),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.backgroundCard,
-          borderRadius: BorderRadius.circular(16),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.glassBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,13 +136,14 @@ class ShimmerStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: AppColors.backgroundCard,
-      highlightColor: AppColors.backgroundElevated,
+      baseColor: const Color(0xFFE2E8F0),
+      highlightColor: const Color(0xFFF8FBFF),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.backgroundCard,
-          borderRadius: BorderRadius.circular(16),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.glassBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,7 +153,7 @@ class ShimmerStatCard extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
             const Spacer(),

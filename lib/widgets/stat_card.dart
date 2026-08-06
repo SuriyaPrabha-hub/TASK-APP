@@ -63,26 +63,13 @@ class _StatCardState extends State<StatCard>
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                widget.color.withValues(alpha: 0.25),
-                widget.color.withValues(alpha: 0.1),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(16),
+            color: AppColors.backgroundWhite,
+            borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: widget.color.withValues(alpha: 0.3),
+              color: AppColors.glassBorder,
               width: 1,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: widget.color.withValues(alpha: 0.15),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            boxShadow: AppColors.softShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,12 +89,12 @@ class _StatCardState extends State<StatCard>
                   if (widget.percentChange != null)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
+                          horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: widget.percentChange! >= 0
-                            ? AppColors.statusCompleted.withValues(alpha: 0.2)
-                            : AppColors.priorityHigh.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(6),
+                            ? AppColors.statusCompleted.withValues(alpha: 0.12)
+                            : AppColors.priorityHigh.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,

@@ -48,19 +48,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
         : _getEventsForDay(DateTime.now(), taskEvents);
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundDark,
+      backgroundColor: AppColors.backgroundWhite,
       appBar: AppBar(
-        backgroundColor: AppColors.backgroundDark,
+        backgroundColor: AppColors.backgroundWhite,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded,
-              color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'Calendar',
           style: GoogleFonts.outfit(
             color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
             fontSize: 20,
           ),
         ),
@@ -120,57 +119,93 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   markersMaxCount: 3,
                   cellMargin: const EdgeInsets.all(4),
                 ),
-                headerStyle: HeaderStyle(
-                  formatButtonVisible: true,
-                  titleCentered: true,
-                  formatButtonDecoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                        color: AppColors.primaryBlue.withValues(alpha: 0.3)),
+                child: TableCalendar<TaskModel>(
+                  firstDay: DateTime.utc(2024, 1, 1),
+                  lastDay: DateTime.utc(2027, 12, 31),
+                  focusedDay: _focusedDay,
+                  selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
+                  calendarFormat: _calendarFormat,
+                  eventLoader: (day) => _getEventsForDay(allTasks, day),
+                  startingDayOfWeek: StartingDayOfWeek.monday,
+                  calendarStyle: CalendarStyle(
+                    outsideDaysVisible: false,
+                    defaultTextStyle: GoogleFonts.outfit(
+                        color: AppColors.textPrimary, fontSize: 13),
+                    weekendTextStyle: GoogleFonts.outfit(
+                        color: AppColors.priorityHigh, fontSize: 13),
+                    selectedDecoration: const BoxDecoration(
+                      gradient: AppColors.primaryGradient,
+                      shape: BoxShape.circle,
+                    ),
+                    selectedTextStyle: GoogleFonts.outfit(
+                        color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+                    todayDecoration: BoxDecoration(
+                      color: AppColors.primaryBlue.withValues(alpha: 0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    todayTextStyle: GoogleFonts.outfit(
+                      color: AppColors.primaryBlue,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                    ),
+                    markerDecoration: const BoxDecoration(
+                      color: AppColors.primaryPurple,
+                      shape: BoxShape.circle,
+                    ),
+                    markerSize: 5,
+                    markersMaxCount: 3,
+                    cellMargin: const EdgeInsets.all(4),
                   ),
-                  formatButtonTextStyle: GoogleFonts.outfit(
-                    color: AppColors.primaryBlue,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                  headerStyle: HeaderStyle(
+                    formatButtonVisible: true,
+                    titleCentered: true,
+                    formatButtonDecoration: BoxDecoration(
+                      color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.3)),
+                    ),
+                    formatButtonTextStyle: GoogleFonts.outfit(
+                      color: AppColors.primaryBlue,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    titleTextStyle: GoogleFonts.outfit(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
+                    leftChevronIcon: const Icon(Icons.chevron_left_rounded,
+                        color: AppColors.textPrimary),
+                    rightChevronIcon: const Icon(Icons.chevron_right_rounded,
+                        color: AppColors.textPrimary),
                   ),
-                  titleTextStyle: GoogleFonts.outfit(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
+                  daysOfWeekStyle: DaysOfWeekStyle(
+                    weekdayStyle: GoogleFonts.outfit(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    weekendStyle: GoogleFonts.outfit(
+                      color: AppColors.priorityHigh.withValues(alpha: 0.8),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                  leftChevronIcon: const Icon(Icons.chevron_left_rounded,
-                      color: AppColors.textPrimary),
-                  rightChevronIcon: const Icon(Icons.chevron_right_rounded,
-                      color: AppColors.textPrimary),
+                  onDaySelected: (selected, focused) {
+                    setState(() {
+                      _selectedDay = selected;
+                      _focusedDay = focused;
+                    });
+                  },
+                  onFormatChanged: (format) {
+                    setState(() => _calendarFormat = format);
+                  },
+                  onPageChanged: (focusedDay) {
+                    _focusedDay = focusedDay;
+                  },
                 ),
-                daysOfWeekStyle: DaysOfWeekStyle(
-                  weekdayStyle: GoogleFonts.outfit(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  weekendStyle: GoogleFonts.outfit(
-                    color: AppColors.priorityHigh.withValues(alpha: 0.7),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                onDaySelected: (selected, focused) {
-                  setState(() {
-                    _selectedDay = selected;
-                    _focusedDay = focused;
-                  });
-                },
-                onFormatChanged: (format) {
-                  setState(() => _calendarFormat = format);
-                },
-                onPageChanged: (focusedDay) {
-                  _focusedDay = focusedDay;
-                },
               ),
             ),
-          ),
 
           // Selected day tasks header
           Padding(
@@ -198,17 +233,33 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   child: Text(
                     '${selectedTasks.length}',
                     style: GoogleFonts.outfit(
-                      color: AppColors.primaryBlue,
+                      color: AppColors.textPrimary,
                       fontWeight: FontWeight.w700,
-                      fontSize: 13,
+                      fontSize: 16,
                     ),
                   ),
-                ),
-              ],
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.3)),
+                    ),
+                    child: Text(
+                      '${selectedTasks.length}',
+                      style: GoogleFonts.outfit(
+                        color: AppColors.primaryBlue,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
 
-          const SizedBox(height: 12),
+            const SizedBox(height: 12),
 
           Expanded(
             child: allTasks.isEmpty

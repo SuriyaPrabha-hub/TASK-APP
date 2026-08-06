@@ -41,7 +41,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Scaffold(
       backgroundColor: AppColors.backgroundDark,
       body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.splashGradient),
+        decoration: const BoxDecoration(
+          gradient: AppColors.backgroundGradient,
+        ),
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -119,10 +121,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 36),
+                  const SizedBox(height: 32),
 
                   FadeInUp(
-                    delay: const Duration(milliseconds: 300),
+                    delay: const Duration(milliseconds: 200),
                     child: Container(
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
@@ -147,7 +149,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               style: GoogleFonts.outfit(
                                 color: AppColors.textSecondary,
                                 fontSize: 13,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -160,7 +162,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               decoration: const InputDecoration(
                                 hintText: 'your.email@institution.edu',
                                 prefixIcon: Icon(Icons.email_outlined,
-                                    color: AppColors.textMuted),
+                                    color: AppColors.primaryBlue),
                               ),
                               validator: (val) {
                                 if (val == null || val.isEmpty) {
@@ -205,7 +207,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                       color: AppColors.statusCompleted
-                                          .withValues(alpha: 0.4),
+                                          .withValues(alpha: 0.3),
                                       width: 2),
                                 ),
                                 child: const Icon(

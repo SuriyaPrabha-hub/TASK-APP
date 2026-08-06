@@ -61,7 +61,8 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
             colorScheme: const ColorScheme.light(
               primary: AppColors.primaryBlue,
               onPrimary: Colors.white,
-              surface: AppColors.backgroundCard,
+              surface: AppColors.backgroundWhite,
+              onSurface: AppColors.textPrimary,
             ),
           ),
           child: child!,
@@ -73,6 +74,14 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
 
   Future<void> _handleSubmit() async {
     if (_formKey.currentState!.validate()) {
+      final taskProvider = context.read<TaskProvider>();
+      final facultyList = taskProvider.facultyList;
+
+      if (facultyList.isEmpty) {
+        AppHelpers.showSnackBar(context, 'Please add a faculty member first');
+        _showAddFacultyDialog(context);
+        return;
+      }
       if (_selectedFacultyId == null) {
         AppHelpers.showSnackBar(context, 'Please select a faculty member');
         return;
@@ -81,6 +90,7 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
         AppHelpers.showSnackBar(context, 'Please select a deadline');
         return;
       }
+
       setState(() => _isSubmitting = true);
 
       final facultyList = context.read<TaskProvider>().faculty;
@@ -134,20 +144,25 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.backgroundDark,
+      backgroundColor: AppColors.backgroundWhite,
       appBar: AppBar(
-        backgroundColor: AppColors.backgroundDark,
+        backgroundColor: AppColors.backgroundWhite,
         title: Text(
           'Assign Task',
           style: GoogleFonts.outfit(
-              color: AppColors.textPrimary, fontWeight: FontWeight.w700),
+              color: AppColors.textPrimary, fontWeight: FontWeight.w800),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: _submitted ? _buildSuccessState() : _buildForm(),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: AppColors.backgroundGradient,
+        ),
+        child: _submitted ? _buildSuccessState() : _buildForm(),
+      ),
     );
   }
 
@@ -168,10 +183,10 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                     width: 100,
                     height: 100,
                     decoration: BoxDecoration(
-                      color: AppColors.statusCompleted.withValues(alpha: 0.15),
+                      color: AppColors.statusCompleted.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                       border: Border.all(
-                          color: AppColors.statusCompleted.withValues(alpha: 0.4),
+                          color: AppColors.statusCompleted.withValues(alpha: 0.3),
                           width: 2),
                     ),
                     child: const Icon(Icons.check_rounded,
@@ -247,7 +262,7 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                 decoration: const InputDecoration(
                   hintText: 'Enter task title',
                   prefixIcon: Icon(Icons.title_rounded,
-                      color: AppColors.textMuted),
+                      color: AppColors.primaryBlue),
                 ),
                 validator: (v) =>
                     v == null || v.isEmpty ? 'Title is required' : null,
@@ -266,57 +281,52 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                       'Describe the task in detail...',
                   alignLabelWithHint: true,
                 ),
-                validator: (v) => v == null || v.isEmpty
-                    ? 'Description is required'
-                    : null,
+                validator: (v) =>
+                    v == null || v.isEmpty ? 'Description is required' : null,
               ),
 
               const SizedBox(height: 16),
 
-              // Priority
+              // Priority Selector
               _sectionLabel('Priority'),
               Row(
                 children: ['high', 'medium', 'low'].map((p) {
                   final isSelected = _selectedPriority == p;
-                  final colors = {
-                    'high': AppColors.priorityHigh,
-                    'medium': AppColors.priorityMedium,
-                    'low': AppColors.priorityLow,
-                  };
-                  final color = colors[p]!;
+                  final color = AppHelpers.priorityColor(p);
                   return Expanded(
                     child: GestureDetector(
                       onTap: () => setState(() => _selectedPriority = p),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
-                        margin: EdgeInsets.only(right: p != 'low' ? 8 : 0),
+                        margin: EdgeInsets.only(
+                            right: p != 'low' ? 8 : 0),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? color.withValues(alpha: 0.2)
-                              : AppColors.backgroundCard,
-                          borderRadius: BorderRadius.circular(12),
+                              ? color.withValues(alpha: 0.12)
+                              : AppColors.backgroundWhite,
+                          borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color: isSelected ? color : AppColors.glassBorder,
                             width: isSelected ? 1.5 : 1,
                           ),
+                          boxShadow: isSelected ? null : AppColors.softShadow,
                         ),
-                        child: Column(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              p == 'high'
-                                  ? Icons.keyboard_double_arrow_up_rounded
-                                  : p == 'medium'
-                                      ? Icons.drag_handle_rounded
-                                      : Icons.keyboard_double_arrow_down_rounded,
-                              color: isSelected ? color : AppColors.textMuted,
-                              size: 20,
-                            ),
-                            const SizedBox(height: 4),
+                            Icon(AppHelpers.priorityIcon(p),
+                                size: 14,
+                                color: isSelected
+                                    ? color
+                                    : AppColors.textMuted),
+                            const SizedBox(width: 6),
                             Text(
-                              p[0].toUpperCase() + p.substring(1),
+                              '${p[0].toUpperCase()}${p.substring(1)}',
                               style: GoogleFonts.outfit(
-                                color: isSelected ? color : AppColors.textMuted,
+                                color: isSelected
+                                    ? color
+                                    : AppColors.textSecondary,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 13,
                               ),
@@ -517,6 +527,7 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                                     value: c,
                                     child: Text(c,
                                         style: GoogleFonts.outfit(
+                                            color: AppColors.textPrimary,
                                             fontSize: 13)),
                                   ))
                               .toList(),
@@ -541,8 +552,8 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 14, vertical: 13),
                             decoration: BoxDecoration(
-                              color: AppColors.backgroundCard,
-                              borderRadius: BorderRadius.circular(12),
+                              color: AppColors.backgroundWhite,
+                              borderRadius: BorderRadius.circular(16),
                               border: Border.all(
                                   color: _selectedDeadline != null
                                       ? AppColors.primaryBlue
@@ -561,8 +572,9 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                                 Expanded(
                                   child: Text(
                                     _selectedDeadline != null
-                                        ? DateFormat('dd MMM yyyy')
-                                            .format(_selectedDeadline!)
+                                        ? '${_selectedDeadline!.day.toString().padLeft(2, '0')} '
+                                            '${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][_selectedDeadline!.month-1]} '
+                                            '${_selectedDeadline!.year}'
                                         : 'Pick date',
                                     style: GoogleFonts.outfit(
                                       color: _selectedDeadline != null

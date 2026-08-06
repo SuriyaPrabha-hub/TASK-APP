@@ -11,6 +11,7 @@ import '../utils/helpers.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/task_card.dart';
 import '../widgets/shimmer_loader.dart';
+import '../widgets/empty_state_widget.dart';
 
 class TaskListScreen extends StatefulWidget {
   const TaskListScreen({super.key});
@@ -69,28 +70,28 @@ class _TaskListScreenState extends State<TaskListScreen>
     final isLoading = provider.isLoading;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundDark,
+      backgroundColor: AppColors.backgroundWhite,
       drawer: const AppDrawer(),
       appBar: AppBar(
-        backgroundColor: AppColors.backgroundDark,
+        backgroundColor: AppColors.backgroundWhite,
         leading: Builder(
           builder: (ctx) => IconButton(
-            icon: const Icon(Icons.menu_rounded),
+            icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary),
             onPressed: () => Scaffold.of(ctx).openDrawer(),
           ),
         ),
         title: Text(
-          'Task List',
+          'Task Management',
           style: GoogleFonts.outfit(
             color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
             fontSize: 20,
           ),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.filter_list_rounded,
-                color: AppColors.textPrimary),
+                color: AppColors.primaryBlue),
             onPressed: _showFilterSheet,
           ),
           IconButton(
@@ -99,112 +100,118 @@ class _TaskListScreenState extends State<TaskListScreen>
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // Search Bar
-          FadeInDown(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: TextField(
-                controller: _searchController,
-                style: GoogleFonts.outfit(color: AppColors.textPrimary),
-                onChanged: (v) => setState(() => _searchQuery = v),
-                decoration: InputDecoration(
-                  hintText: 'Search tasks or faculty...',
-                  prefixIcon: const Icon(Icons.search_rounded,
-                      color: AppColors.textMuted),
-                  suffixIcon: _searchQuery.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.close_rounded,
-                              color: AppColors.textMuted),
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() => _searchQuery = '');
-                          },
-                        )
-                      : null,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: AppColors.backgroundGradient,
+        ),
+        child: Column(
+          children: [
+            // Search Bar
+            FadeInDown(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: TextField(
+                  controller: _searchController,
+                  style: GoogleFonts.outfit(color: AppColors.textPrimary),
+                  onChanged: (v) => setState(() => _searchQuery = v),
+                  decoration: InputDecoration(
+                    hintText: 'Search tasks or faculty...',
+                    prefixIcon: const Icon(Icons.search_rounded,
+                        color: AppColors.primaryBlue),
+                    suffixIcon: _searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.close_rounded,
+                                color: AppColors.textMuted),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _searchQuery = '');
+                            },
+                          )
+                        : null,
+                  ),
                 ),
               ),
             ),
-          ),
 
-          // Filter chips
-          if (_filterPriority != 'All')
-            Padding(
-              padding: const EdgeInsets.only(left: 16, bottom: 8),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: AppHelpers.priorityColor(_filterPriority)
-                          .withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
+            // Filter chips
+            if (_filterPriority != 'All')
+              Padding(
+                padding: const EdgeInsets.only(left: 16, bottom: 8),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
                         color: AppHelpers.priorityColor(_filterPriority)
-                            .withValues(alpha: 0.3),
+                            .withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: AppHelpers.priorityColor(_filterPriority)
+                              .withValues(alpha: 0.3),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Priority: $_filterPriority',
+                            style: GoogleFonts.outfit(
+                              color: AppHelpers.priorityColor(_filterPriority),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          GestureDetector(
+                            onTap: () =>
+                                setState(() => _filterPriority = 'All'),
+                            child: Icon(
+                              Icons.close_rounded,
+                              size: 14,
+                              color: AppHelpers.priorityColor(_filterPriority),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Priority: $_filterPriority',
-                          style: GoogleFonts.outfit(
-                            color: AppHelpers.priorityColor(_filterPriority),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        GestureDetector(
-                          onTap: () =>
-                              setState(() => _filterPriority = 'All'),
-                          child: Icon(
-                            Icons.close_rounded,
-                            size: 14,
-                            color: AppHelpers.priorityColor(_filterPriority),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
+              ),
+
+            // Tab Bar
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: AppColors.backgroundWhite,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.glassBorder),
+                boxShadow: AppColors.softShadow,
+              ),
+              child: TabBar(
+                controller: _tabController,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                labelColor: Colors.white,
+                unselectedLabelColor: AppColors.textSecondary,
+                labelStyle: GoogleFonts.outfit(
+                    fontWeight: FontWeight.w700, fontSize: 13),
+                unselectedLabelStyle:
+                    GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w500),
+                indicator: BoxDecoration(
+                  gradient: AppColors.primaryGradient,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                indicatorSize: TabBarIndicatorSize.tab,
+                padding: const EdgeInsets.all(4),
+                dividerColor: Colors.transparent,
+                tabs: _statusTabs
+                    .map((tab) => Tab(text: tab, height: 36))
+                    .toList(),
               ),
             ),
 
-          // Tab Bar
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: AppColors.backgroundCard,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: TabBar(
-              controller: _tabController,
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              labelColor: Colors.white,
-              unselectedLabelColor: AppColors.textMuted,
-              labelStyle: GoogleFonts.outfit(
-                  fontWeight: FontWeight.w600, fontSize: 13),
-              unselectedLabelStyle:
-                  GoogleFonts.outfit(fontSize: 13),
-              indicator: BoxDecoration(
-                gradient: AppColors.primaryGradient,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              indicatorSize: TabBarIndicatorSize.tab,
-              padding: const EdgeInsets.all(4),
-              dividerColor: Colors.transparent,
-              tabs: _statusTabs
-                  .map((tab) => Tab(text: tab, height: 36))
-                  .toList(),
-            ),
-          ),
-
-          const SizedBox(height: 12),
+            const SizedBox(height: 14),
 
           // Task List
           Expanded(
@@ -241,8 +248,8 @@ class _TaskListScreenState extends State<TaskListScreen>
                                       AppRoutes.taskDetail,
                                       arguments: tasks[index],
                                     ),
-                                  ),
-                                ),
+                                  );
+                                },
                               ),
                             );
                           },
@@ -313,9 +320,9 @@ class _TaskListScreenState extends State<TaskListScreen>
   void _showFilterSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.backgroundCard,
+      backgroundColor: AppColors.backgroundWhite,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => Padding(
@@ -340,7 +347,7 @@ class _TaskListScreenState extends State<TaskListScreen>
                 style: GoogleFonts.outfit(
                   color: AppColors.textPrimary,
                   fontSize: 18,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 16),
@@ -360,12 +367,12 @@ class _TaskListScreenState extends State<TaskListScreen>
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 10),
+                          horizontal: 20, vertical: 10),
                       decoration: BoxDecoration(
                         color: selected
-                            ? color.withValues(alpha: 0.2)
+                            ? color.withValues(alpha: 0.12)
                             : AppColors.backgroundElevated,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: selected
                               ? color
@@ -376,7 +383,7 @@ class _TaskListScreenState extends State<TaskListScreen>
                       child: Text(
                         p,
                         style: GoogleFonts.outfit(
-                          color: selected ? color : AppColors.textMuted,
+                          color: selected ? color : AppColors.textSecondary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

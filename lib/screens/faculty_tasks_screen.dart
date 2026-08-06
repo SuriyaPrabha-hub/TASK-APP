@@ -17,20 +17,19 @@ class FacultyTasksScreen extends StatelessWidget {
     final faculty = context.watch<TaskProvider>().faculty;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundDark,
+      backgroundColor: AppColors.backgroundWhite,
       appBar: AppBar(
-        backgroundColor: AppColors.backgroundDark,
+        backgroundColor: AppColors.backgroundWhite,
         title: Text(
           'Faculty',
           style: GoogleFonts.outfit(
             color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
             fontSize: 20,
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded,
-              color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
@@ -304,7 +303,7 @@ class FacultyTasksScreen extends StatelessWidget {
   Widget _summaryItem(String value, String label, IconData icon) {
     return Column(
       children: [
-        Icon(icon, color: Colors.white.withValues(alpha: 0.8), size: 20),
+        Icon(icon, color: Colors.white.withValues(alpha: 0.9), size: 20),
         const SizedBox(height: 6),
         Text(
           value,
@@ -317,7 +316,7 @@ class FacultyTasksScreen extends StatelessWidget {
         Text(
           label,
           style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.7),
+            color: Colors.white.withValues(alpha: 0.75),
             fontSize: 11,
           ),
         ),
@@ -329,7 +328,7 @@ class FacultyTasksScreen extends StatelessWidget {
     return Container(
       width: 1,
       height: 50,
-      color: Colors.white.withValues(alpha: 0.2),
+      color: Colors.white.withValues(alpha: 0.25),
     );
   }
 }
@@ -356,8 +355,8 @@ class _FacultyCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.backgroundCard,
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.backgroundWhite,
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: AppColors.glassBorder),
         boxShadow: [
           BoxShadow(
@@ -374,7 +373,7 @@ class _FacultyCard extends StatelessWidget {
               // Avatar
               CircleAvatar(
                 radius: 26,
-                backgroundColor: AppColors.primaryBlue.withValues(alpha: 0.2),
+                backgroundColor: AppColors.primaryBlue.withValues(alpha: 0.12),
                 child: Text(
                   faculty.avatarInitials,
                   style: GoogleFonts.outfit(
@@ -402,7 +401,7 @@ class _FacultyCard extends StatelessWidget {
                           ? faculty.designation
                           : 'Faculty Member',
                       style: GoogleFonts.outfit(
-                        color: AppColors.textMuted,
+                        color: AppColors.textSecondary,
                         fontSize: 12,
                       ),
                     ),
@@ -492,20 +491,16 @@ class _FacultyCard extends StatelessWidget {
           ),
 
           const SizedBox(height: 14),
-          const Divider(height: 1, color: AppColors.glassBorder),
+          Divider(height: 1, color: AppColors.glassBorder.withValues(alpha: 0.5)),
           const SizedBox(height: 14),
 
           // Task stats
           Row(
             children: [
-              _taskStat('${faculty.totalTasksAssigned}', 'Total',
-                  AppColors.primaryBlue),
-              _taskStat('${faculty.completedTasks}', 'Done',
-                  AppColors.statusCompleted),
-              _taskStat('${faculty.pendingTasks}', 'Pending',
-                  AppColors.statusPending),
-              _taskStat('${faculty.overdueTasks}', 'Overdue',
-                  AppColors.statusOverdue),
+              _taskStat('${faculty.totalTasksAssigned}', 'Total', AppColors.primaryBlue),
+              _taskStat('${faculty.completedTasks}', 'Done', AppColors.statusCompleted),
+              _taskStat('${faculty.pendingTasks}', 'Pending', AppColors.statusPending),
+              _taskStat('${faculty.overdueTasks}', 'Overdue', AppColors.statusOverdue),
             ],
           ),
 
@@ -515,7 +510,7 @@ class _FacultyCard extends StatelessWidget {
           LinearPercentIndicator(
             lineHeight: 6,
             percent: completion.clamp(0.0, 1.0),
-            backgroundColor: AppColors.glassBorder.withValues(alpha: 0.3),
+            backgroundColor: AppColors.glassBorder.withValues(alpha: 0.4),
             progressColor: performanceColor,
             barRadius: const Radius.circular(6),
             padding: EdgeInsets.zero,
@@ -523,8 +518,7 @@ class _FacultyCard extends StatelessWidget {
             animationDuration: 1000,
             leading: Text(
               'Completion',
-              style: GoogleFonts.outfit(
-                  color: AppColors.textMuted, fontSize: 10),
+              style: GoogleFonts.outfit(color: AppColors.textMuted, fontSize: 10),
             ),
             trailing: Text(
               '${(completion * 100).toInt()}%',
@@ -559,14 +553,14 @@ class _FacultyCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: ElevatedButton.icon(
-                  onPressed: () =>
-                      Navigator.pushNamed(context, AppRoutes.assignTask),
+                  onPressed: () => Navigator.pushNamed(context, AppRoutes.assignTask),
                   icon: const Icon(Icons.add_rounded, size: 15),
                   label: Text('Assign',
                       style: GoogleFonts.outfit(fontSize: 12)),
                   style: ElevatedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                    backgroundColor: AppColors.primaryBlue,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                     padding: const EdgeInsets.symmetric(vertical: 8),
                   ),
                 ),
@@ -599,4 +593,95 @@ class _FacultyCard extends StatelessWidget {
       ),
     );
   }
+}
+
+void _showAddFacultyDialog(BuildContext context) {
+  final nameController = TextEditingController();
+  final emailController = TextEditingController();
+  final deptController = TextEditingController(text: 'Computer Science & Engineering');
+  final desigController = TextEditingController(text: 'Assistant Professor');
+  final phoneController = TextEditingController();
+  final dialogFormKey = GlobalKey<FormState>();
+
+  showDialog(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: AppColors.backgroundWhite,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: const BorderSide(color: AppColors.glassBorder),
+      ),
+      title: Text('Add New Faculty',
+          style: GoogleFonts.outfit(color: AppColors.textPrimary, fontWeight: FontWeight.w800)),
+      content: SingleChildScrollView(
+        child: Form(
+          key: dialogFormKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: nameController,
+                style: GoogleFonts.outfit(color: AppColors.textPrimary),
+                decoration: const InputDecoration(labelText: 'Faculty Name'),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter faculty name' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: emailController,
+                style: GoogleFonts.outfit(color: AppColors.textPrimary),
+                decoration: const InputDecoration(labelText: 'Email Address'),
+                validator: (v) => (v == null || !v.contains('@')) ? 'Enter valid email' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: deptController,
+                style: GoogleFonts.outfit(color: AppColors.textPrimary),
+                decoration: const InputDecoration(labelText: 'Department'),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter department' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: desigController,
+                style: GoogleFonts.outfit(color: AppColors.textPrimary),
+                decoration: const InputDecoration(labelText: 'Designation'),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter designation' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: phoneController,
+                style: GoogleFonts.outfit(color: AppColors.textPrimary),
+                decoration: const InputDecoration(labelText: 'Phone Number'),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: Text('Cancel', style: GoogleFonts.outfit(color: AppColors.textMuted)),
+        ),
+        ElevatedButton(
+          onPressed: () async {
+            if (dialogFormKey.currentState!.validate()) {
+              await context.read<TaskProvider>().addFaculty(
+                    name: nameController.text.trim(),
+                    email: emailController.text.trim(),
+                    department: deptController.text.trim(),
+                    designation: desigController.text.trim(),
+                    phone: phoneController.text.trim(),
+                  );
+              if (ctx.mounted) Navigator.pop(ctx);
+            }
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.primaryBlue,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          ),
+          child: Text('Add Faculty',
+              style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w600)),
+        ),
+      ],
+    ),
+  );
 }

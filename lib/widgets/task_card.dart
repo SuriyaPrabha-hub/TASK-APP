@@ -31,8 +31,8 @@ class TaskCard extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
-          color: AppColors.backgroundCard,
-          borderRadius: BorderRadius.circular(16),
+          color: AppColors.backgroundWhite,
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: isOverdue
                 ? AppColors.priorityHigh.withValues(alpha: 0.4)
@@ -48,7 +48,7 @@ class TaskCard extends StatelessWidget {
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(24),
           child: Stack(
             children: [
               // Left priority indicator
@@ -57,19 +57,18 @@ class TaskCard extends StatelessWidget {
                 top: 0,
                 bottom: 0,
                 child: Container(
-                  width: 4,
+                  width: 5,
                   decoration: BoxDecoration(
                     color: priorityColor,
                     borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(16),
-                      bottomLeft: Radius.circular(16),
+                      topLeft: Radius.circular(24),
+                      bottomLeft: Radius.circular(24),
                     ),
                   ),
                 ),
               ),
               Padding(
-                padding:
-                    const EdgeInsets.fromLTRB(16, 14, 14, 14),
+                padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -82,7 +81,7 @@ class TaskCard extends StatelessWidget {
                             style: GoogleFonts.outfit(
                               color: AppColors.textPrimary,
                               fontSize: compact ? 14 : 15,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -98,8 +97,8 @@ class TaskCard extends StatelessWidget {
                       Text(
                         task.description,
                         style: GoogleFonts.outfit(
-                          color: AppColors.textMuted,
-                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                          fontSize: 13,
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -125,7 +124,7 @@ class TaskCard extends StatelessWidget {
                       ],
                     ),
 
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
 
                     // Footer row
                     Row(
@@ -140,7 +139,7 @@ class TaskCard extends StatelessWidget {
                               isOverdue
                                   ? Icons.error_outline_rounded
                                   : Icons.calendar_today_rounded,
-                              size: 12,
+                              size: 13,
                               color: isOverdue
                                   ? AppColors.priorityHigh
                                   : AppColors.textMuted,
@@ -153,7 +152,7 @@ class TaskCard extends StatelessWidget {
                                     ? AppColors.priorityHigh
                                     : AppColors.textMuted,
                                 fontSize: 11,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -168,12 +167,12 @@ class TaskCard extends StatelessWidget {
                         children: [
                           Expanded(
                             child: LinearPercentIndicator(
-                              lineHeight: 4,
+                              lineHeight: 5,
                               percent: task.progressPercentage / 100,
                               backgroundColor:
-                                  AppColors.glassBorder.withValues(alpha: 0.3),
+                                  AppColors.glassBorder.withValues(alpha: 0.5),
                               progressColor: priorityColor,
-                              barRadius: const Radius.circular(4),
+                              barRadius: const Radius.circular(5),
                               padding: EdgeInsets.zero,
                               animation: true,
                               animationDuration: 800,
@@ -185,7 +184,7 @@ class TaskCard extends StatelessWidget {
                             style: GoogleFonts.outfit(
                               color: AppColors.textSecondary,
                               fontSize: 11,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
@@ -203,22 +202,23 @@ class TaskCard extends StatelessWidget {
 
   Widget _infoChip(IconData icon, String label, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(6),
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.15)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 11, color: color),
+          Icon(icon, size: 12, color: color),
           const SizedBox(width: 4),
           Text(
             label,
             style: GoogleFonts.outfit(
               color: color,
               fontSize: 11,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -235,16 +235,16 @@ class TaskCard extends StatelessWidget {
     final label = AppHelpers.statusLabel(status);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withValues(alpha: 0.3), width: 1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.25), width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 11, color: color),
+          Icon(icon, size: 12, color: color),
           const SizedBox(width: 4),
           Text(
             label,

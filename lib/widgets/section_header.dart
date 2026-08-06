@@ -24,10 +24,11 @@ class SectionHeader extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Container(
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
                 gradient: AppColors.primaryGradient,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: AppColors.buttonShadow,
               ),
               child: Icon(icon, color: Colors.white, size: 14),
             ),
@@ -47,12 +48,12 @@ class SectionHeader extends StatelessWidget {
               onTap: onActionTap,
               child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryBlue.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: AppColors.primaryBlue.withValues(alpha: 0.3),
+                    color: AppColors.primaryBlue.withValues(alpha: 0.25),
                     width: 1,
                   ),
                 ),

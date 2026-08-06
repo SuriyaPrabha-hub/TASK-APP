@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../widgets/gradient_button.dart';
+import '../providers/task_provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -31,8 +33,18 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _handleLogin() async {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
-      await Future.delayed(const Duration(milliseconds: 1500));
+      await Future.delayed(const Duration(milliseconds: 600));
       if (mounted) {
+        final email = _emailController.text.trim();
+        final name = email.contains('@')
+            ? email.split('@')[0].replaceAll('.', ' ').toUpperCase()
+            : 'User';
+        await context.read<TaskProvider>().updateProfile(
+              email: email,
+              name: name.isNotEmpty ? name : 'User',
+              role: _selectedRole,
+            );
+        if (!mounted) return;
         setState(() => _isLoading = false);
         Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
       }
@@ -81,14 +93,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         height: 72,
                         decoration: BoxDecoration(
                           gradient: AppColors.primaryGradient,
-                          borderRadius: BorderRadius.circular(18),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primaryBlue.withValues(alpha: 0.4),
-                              blurRadius: 20,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
+                          borderRadius: BorderRadius.circular(22),
+                          boxShadow: AppColors.buttonShadow,
                         ),
                         child: const Icon(
                           Icons.task_alt_rounded,
@@ -105,23 +111,24 @@ class _LoginScreenState extends State<LoginScreen> {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       Text(
                         'Sign in to TaskTrack',
                         style: GoogleFonts.outfit(
                           color: const Color(0xFF64748B),
                           fontSize: 15,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
                   ),
                 ),
 
-                const SizedBox(height: 36),
+                const SizedBox(height: 32),
 
                 // Login Card
                 FadeInUp(
-                  delay: const Duration(milliseconds: 300),
+                  delay: const Duration(milliseconds: 200),
                   duration: const Duration(milliseconds: 700),
                   child: Container(
                     padding: const EdgeInsets.all(24),
@@ -148,7 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             style: GoogleFonts.outfit(
                               color: const Color(0xFF64748B),
                               fontSize: 13,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -174,7 +181,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           ? null
                                           : Colors.white,
                                       borderRadius:
-                                          BorderRadius.circular(10),
+                                          BorderRadius.circular(20),
                                       border: Border.all(
                                         color: isSelected
                                             ? Colors.transparent

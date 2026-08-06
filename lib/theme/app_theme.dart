@@ -10,11 +10,12 @@ class AppTheme {
       colorScheme: ColorScheme.light(
         primary: AppColors.primaryBlue,
         secondary: AppColors.primaryPurple,
-        surface: AppColors.backgroundCard,
+        surface: AppColors.backgroundWhite,
         onPrimary: Colors.white,
         onSecondary: Colors.white,
         onSurface: AppColors.textPrimary,
-        tertiary: AppColors.accentIndigo,
+        tertiary: AppColors.accentLightBlue,
+        outline: AppColors.glassBorder,
       ),
       scaffoldBackgroundColor: AppColors.backgroundDark, // This is now a very light blue #F8FBFF
       textTheme: GoogleFonts.outfitTextTheme(
@@ -77,6 +78,7 @@ class AppTheme {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
+        scrolledUnderElevation: 0,
         titleTextStyle: GoogleFonts.outfit(
           color: AppColors.textPrimary,
           fontSize: 20,
@@ -96,6 +98,8 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryBlue,
           foregroundColor: Colors.white,
+          elevation: 2,
+          shadowColor: AppColors.primaryBlue.withValues(alpha: 0.25),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(100), // Rounded pill shape
           ),
@@ -110,23 +114,23 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.backgroundCard,
-        hintStyle: const TextStyle(color: AppColors.textMuted),
-        labelStyle: const TextStyle(color: AppColors.textSecondary),
+        fillColor: AppColors.backgroundWhite,
+        hintStyle: GoogleFonts.outfit(color: AppColors.textMuted),
+        labelStyle: GoogleFonts.outfit(color: AppColors.textSecondary),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.glassBorder, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.glassBorder, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.primaryBlue, width: 2),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.priorityHigh, width: 1),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -155,7 +159,7 @@ class AppTheme {
         }),
       ),
       drawerTheme: const DrawerThemeData(
-        backgroundColor: AppColors.backgroundCard,
+        backgroundColor: AppColors.backgroundWhite,
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.backgroundElevated,
@@ -166,32 +170,49 @@ class AppTheme {
         ),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
         ),
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.glassBorder,
         thickness: 1.0,
       ),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.primaryBlue,
         foregroundColor: Colors.white,
+        elevation: 4,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.backgroundCard,
-        contentTextStyle: GoogleFonts.outfit(color: AppColors.textPrimary),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: AppColors.textPrimary,
+        contentTextStyle: GoogleFonts.outfit(color: Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         behavior: SnackBarBehavior.floating,
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.backgroundCard,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: AppColors.backgroundWhite,
+        elevation: 10,
+        shadowColor: AppColors.primaryBlue.withValues(alpha: 0.15),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: AppColors.glassBorder, width: 1),
+        ),
         titleTextStyle: GoogleFonts.outfit(
           color: AppColors.textPrimary,
           fontWeight: FontWeight.w700,
           fontSize: 18,
         ),
       ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.backgroundWhite,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
     );
   }
+
+  // Alias for backward compatibility
+  static ThemeData get darkTheme => lightTheme;
 }

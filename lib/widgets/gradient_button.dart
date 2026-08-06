@@ -18,7 +18,7 @@ class GradientButton extends StatefulWidget {
     this.onPressed,
     this.icon,
     this.gradient,
-    this.borderRadius = 12,
+    this.borderRadius = 30, // Rounded pill shape as requested
     this.width,
     this.isLoading = false,
     this.padding,
@@ -40,7 +40,7 @@ class _GradientButtonState extends State<GradientButton>
       duration: const Duration(milliseconds: 150),
       vsync: this,
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.96).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
   }
@@ -65,17 +65,11 @@ class _GradientButtonState extends State<GradientButton>
         child: Container(
           width: widget.width,
           padding: widget.padding ??
-              const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
+              const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           decoration: BoxDecoration(
             gradient: widget.gradient ?? AppColors.primaryGradient,
             borderRadius: BorderRadius.circular(widget.borderRadius),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primaryBlue.withValues(alpha: 0.4),
-                blurRadius: 20,
-                offset: const Offset(0, 6),
-              ),
-            ],
+            boxShadow: AppColors.buttonShadow,
           ),
           child: Center(
             child: widget.isLoading
@@ -100,6 +94,7 @@ class _GradientButtonState extends State<GradientButton>
                           color: Colors.white,
                           fontWeight: FontWeight.w600,
                           fontSize: 16,
+                          letterSpacing: 0.2,
                         ),
                       ),
                     ],
