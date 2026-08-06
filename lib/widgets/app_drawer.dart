@@ -15,7 +15,7 @@ class AppDrawer extends StatelessWidget {
     final user = context.watch<TaskProvider>().currentUser;
 
     return Drawer(
-      backgroundColor: AppColors.backgroundCard,
+      backgroundColor: AppColors.backgroundWhite,
       child: Column(
         children: [
           // Header
@@ -32,7 +32,7 @@ class AppDrawer extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 28,
-                      backgroundColor: Colors.white.withValues(alpha: 0.2),
+                      backgroundColor: Colors.white.withValues(alpha: 0.25),
                       child: Text(
                         user.avatarInitials,
                         style: GoogleFonts.outfit(
@@ -52,7 +52,7 @@ class AppDrawer extends StatelessWidget {
                             style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
-                              fontSize: 15,
+                              fontSize: 16,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -60,7 +60,7 @@ class AppDrawer extends StatelessWidget {
                           Text(
                             user.designation,
                             style: GoogleFonts.outfit(
-                              color: Colors.white.withValues(alpha: 0.8),
+                              color: Colors.white.withValues(alpha: 0.85),
                               fontSize: 12,
                             ),
                           ),
@@ -74,7 +74,7 @@ class AppDrawer extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
+                    color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
@@ -82,7 +82,7 @@ class AppDrawer extends StatelessWidget {
                     style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontSize: 11,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -95,7 +95,7 @@ class AppDrawer extends StatelessWidget {
           // Navigation Items
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               children: [
                 _DrawerItem(
                   icon: Icons.dashboard_rounded,
@@ -164,7 +164,10 @@ class AppDrawer extends StatelessWidget {
                   },
                 ),
 
-                const Divider(height: 24, color: AppColors.glassBorder),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Divider(height: 1, color: AppColors.glassBorder),
+                ),
 
                 // Logout
                 _DrawerItem(
@@ -189,6 +192,7 @@ class AppDrawer extends StatelessWidget {
               style: GoogleFonts.outfit(
                 color: AppColors.textMuted,
                 fontSize: 11,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -201,7 +205,11 @@ class AppDrawer extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.backgroundCard,
+        backgroundColor: AppColors.backgroundWhite,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: AppColors.glassBorder),
+        ),
         title: Text(
           'Logout',
           style: GoogleFonts.outfit(
@@ -224,6 +232,9 @@ class AppDrawer extends StatelessWidget {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.priorityHigh,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
             ),
             onPressed: () {
               Navigator.pop(ctx);
@@ -232,7 +243,8 @@ class AppDrawer extends StatelessWidget {
             },
             child: Text(
               'Logout',
-              style: GoogleFonts.outfit(color: Colors.white),
+              style: GoogleFonts.outfit(
+                  color: Colors.white, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -265,28 +277,29 @@ class _DrawerItem extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        margin: const EdgeInsets.symmetric(vertical: 2),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        margin: const EdgeInsets.symmetric(vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primaryBlue.withValues(alpha: 0.15)
+              ? AppColors.primaryBlue.withValues(alpha: 0.1)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           border: isSelected
               ? Border.all(
-                  color: AppColors.primaryBlue.withValues(alpha: 0.3), width: 1)
+                  color: AppColors.primaryBlue.withValues(alpha: 0.25),
+                  width: 1)
               : null,
         ),
         child: Row(
           children: [
-            Icon(icon, color: itemColor, size: 20),
+            Icon(icon, color: itemColor, size: 22),
             const SizedBox(width: 14),
             Text(
               label,
               style: GoogleFonts.outfit(
                 color: itemColor,
                 fontWeight:
-                    isSelected ? FontWeight.w600 : FontWeight.w500,
+                    isSelected ? FontWeight.w700 : FontWeight.w500,
                 fontSize: 14,
               ),
             ),
@@ -295,7 +308,7 @@ class _DrawerItem extends StatelessWidget {
               Container(
                 width: 6,
                 height: 6,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: AppColors.primaryBlue,
                   shape: BoxShape.circle,
                 ),

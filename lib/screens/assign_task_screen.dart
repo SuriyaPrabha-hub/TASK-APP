@@ -54,11 +54,12 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
       lastDate: DateTime.now().add(const Duration(days: 365)),
       builder: (ctx, child) {
         return Theme(
-          data: ThemeData.dark().copyWith(
-            colorScheme: const ColorScheme.dark(
+          data: ThemeData.light().copyWith(
+            colorScheme: const ColorScheme.light(
               primary: AppColors.primaryBlue,
               onPrimary: Colors.white,
-              surface: AppColors.backgroundCard,
+              surface: AppColors.backgroundWhite,
+              onSurface: AppColors.textPrimary,
             ),
           ),
           child: child!,
@@ -119,20 +120,25 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.backgroundDark,
+      backgroundColor: AppColors.backgroundWhite,
       appBar: AppBar(
-        backgroundColor: AppColors.backgroundDark,
+        backgroundColor: AppColors.backgroundWhite,
         title: Text(
           'Assign Task',
           style: GoogleFonts.outfit(
-              color: AppColors.textPrimary, fontWeight: FontWeight.w700),
+              color: AppColors.textPrimary, fontWeight: FontWeight.w800),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: _submitted ? _buildSuccessState() : _buildForm(),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: AppColors.backgroundGradient,
+        ),
+        child: _submitted ? _buildSuccessState() : _buildForm(),
+      ),
     );
   }
 
@@ -153,10 +159,10 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                     width: 100,
                     height: 100,
                     decoration: BoxDecoration(
-                      color: AppColors.statusCompleted.withValues(alpha: 0.15),
+                      color: AppColors.statusCompleted.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                       border: Border.all(
-                          color: AppColors.statusCompleted.withValues(alpha: 0.4),
+                          color: AppColors.statusCompleted.withValues(alpha: 0.3),
                           width: 2),
                     ),
                     child: const Icon(Icons.check_rounded,
@@ -232,7 +238,7 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                 decoration: const InputDecoration(
                   hintText: 'Enter task title',
                   prefixIcon: Icon(Icons.title_rounded,
-                      color: AppColors.textMuted),
+                      color: AppColors.primaryBlue),
                 ),
                 validator: (v) =>
                     v == null || v.isEmpty ? 'Title is required' : null,
@@ -251,57 +257,52 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                       'Describe the task in detail...',
                   alignLabelWithHint: true,
                 ),
-                validator: (v) => v == null || v.isEmpty
-                    ? 'Description is required'
-                    : null,
+                validator: (v) =>
+                    v == null || v.isEmpty ? 'Description is required' : null,
               ),
 
               const SizedBox(height: 16),
 
-              // Priority
+              // Priority Selector
               _sectionLabel('Priority'),
               Row(
                 children: ['high', 'medium', 'low'].map((p) {
                   final isSelected = _selectedPriority == p;
-                  final colors = {
-                    'high': AppColors.priorityHigh,
-                    'medium': AppColors.priorityMedium,
-                    'low': AppColors.priorityLow,
-                  };
-                  final color = colors[p]!;
+                  final color = AppHelpers.priorityColor(p);
                   return Expanded(
                     child: GestureDetector(
                       onTap: () => setState(() => _selectedPriority = p),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
-                        margin: EdgeInsets.only(right: p != 'low' ? 8 : 0),
+                        margin: EdgeInsets.only(
+                            right: p != 'low' ? 8 : 0),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? color.withValues(alpha: 0.2)
-                              : AppColors.backgroundCard,
-                          borderRadius: BorderRadius.circular(12),
+                              ? color.withValues(alpha: 0.12)
+                              : AppColors.backgroundWhite,
+                          borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color: isSelected ? color : AppColors.glassBorder,
                             width: isSelected ? 1.5 : 1,
                           ),
+                          boxShadow: isSelected ? null : AppColors.softShadow,
                         ),
-                        child: Column(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              p == 'high'
-                                  ? Icons.keyboard_double_arrow_up_rounded
-                                  : p == 'medium'
-                                      ? Icons.drag_handle_rounded
-                                      : Icons.keyboard_double_arrow_down_rounded,
-                              color: isSelected ? color : AppColors.textMuted,
-                              size: 20,
-                            ),
-                            const SizedBox(height: 4),
+                            Icon(AppHelpers.priorityIcon(p),
+                                size: 14,
+                                color: isSelected
+                                    ? color
+                                    : AppColors.textMuted),
+                            const SizedBox(width: 6),
                             Text(
-                              p[0].toUpperCase() + p.substring(1),
+                              '${p[0].toUpperCase()}${p.substring(1)}',
                               style: GoogleFonts.outfit(
-                                color: isSelected ? color : AppColors.textMuted,
+                                color: isSelected
+                                    ? color
+                                    : AppColors.textSecondary,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 13,
                               ),
@@ -316,54 +317,68 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
 
               const SizedBox(height: 16),
 
-              // Assign to Faculty
+              // Faculty Selector
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _sectionLabel('Assign To (Faculty)'),
-                  TextButton.icon(
-                    onPressed: () => _showAddFacultyDialog(context),
-                    icon: const Icon(Icons.add_rounded, color: AppColors.primaryBlue, size: 16),
-                    label: Text(
-                      'Add Faculty',
-                      style: GoogleFonts.outfit(
-                        color: AppColors.primaryBlue,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12,
+                  _sectionLabel('Assign To Faculty'),
+                  GestureDetector(
+                    onTap: () => _showAddFacultyDialog(context),
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.add_circle_outline_rounded,
+                              size: 14, color: AppColors.primaryBlue),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Add Faculty',
+                            style: GoogleFonts.outfit(
+                              color: AppColors.primaryBlue,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ],
               ),
-              Builder(
-                builder: (context) {
-                  final facultyList = context.watch<TaskProvider>().facultyList;
+
+              Consumer<TaskProvider>(
+                builder: (context, provider, _) {
+                  final facultyList = provider.facultyList;
                   if (facultyList.isEmpty) {
                     return Container(
+                      padding: const EdgeInsets.all(20),
                       width: double.infinity,
-                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.backgroundCard,
-                        borderRadius: BorderRadius.circular(12),
+                        color: AppColors.backgroundWhite,
+                        borderRadius: BorderRadius.circular(24),
                         border: Border.all(color: AppColors.glassBorder),
+                        boxShadow: AppColors.softShadow,
                       ),
                       child: Column(
                         children: [
                           Text(
-                            'No Faculty Available',
-                            style: GoogleFonts.outfit(color: AppColors.textMuted, fontSize: 13),
+                            'No Faculty Members Added',
+                            style: GoogleFonts.outfit(
+                                color: AppColors.textSecondary, fontSize: 13),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 10),
                           ElevatedButton.icon(
                             onPressed: () => _showAddFacultyDialog(context),
                             icon: const Icon(Icons.add, size: 16, color: Colors.white),
                             label: Text(
                               'Add First Faculty',
-                              style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                              style: GoogleFonts.outfit(
+                                  color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
                             ),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primaryBlue,
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                             ),
                           ),
                         ],
@@ -371,11 +386,12 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                     );
                   }
                   return Container(
-                    padding: const EdgeInsets.all(4),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: AppColors.backgroundCard,
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppColors.backgroundWhite,
+                      borderRadius: BorderRadius.circular(24),
                       border: Border.all(color: AppColors.glassBorder),
+                      boxShadow: AppColors.softShadow,
                     ),
                     child: Column(
                       children: facultyList.map((faculty) {
@@ -389,13 +405,13 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? AppColors.primaryBlue.withValues(alpha: 0.15)
+                                  ? AppColors.primaryBlue.withValues(alpha: 0.1)
                                   : Colors.transparent,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(16),
                               border: isSelected
                                   ? Border.all(
                                       color: AppColors.primaryBlue
-                                          .withValues(alpha: 0.4),
+                                          .withValues(alpha: 0.3),
                                       width: 1.5)
                                   : null,
                             ),
@@ -404,14 +420,14 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                                 CircleAvatar(
                                   radius: 20,
                                   backgroundColor: isSelected
-                                      ? AppColors.primaryBlue.withValues(alpha: 0.3)
+                                      ? AppColors.primaryBlue.withValues(alpha: 0.2)
                                       : AppColors.backgroundElevated,
                                   child: Text(
                                     faculty.avatarInitials,
                                     style: GoogleFonts.outfit(
                                       color: isSelected
                                           ? AppColors.primaryBlue
-                                          : AppColors.textMuted,
+                                          : AppColors.textSecondary,
                                       fontWeight: FontWeight.w700,
                                       fontSize: 12,
                                     ),
@@ -479,7 +495,7 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                         _sectionLabel('Category'),
                         DropdownButtonFormField<String>(
                           initialValue: _selectedCategory,
-                          dropdownColor: AppColors.backgroundCard,
+                          dropdownColor: AppColors.backgroundWhite,
                           style: GoogleFonts.outfit(
                               color: AppColors.textPrimary, fontSize: 13),
                           decoration: const InputDecoration(
@@ -491,6 +507,7 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                                     value: c,
                                     child: Text(c,
                                         style: GoogleFonts.outfit(
+                                            color: AppColors.textPrimary,
                                             fontSize: 13)),
                                   ))
                               .toList(),
@@ -515,8 +532,8 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 14, vertical: 13),
                             decoration: BoxDecoration(
-                              color: AppColors.backgroundCard,
-                              borderRadius: BorderRadius.circular(12),
+                              color: AppColors.backgroundWhite,
+                              borderRadius: BorderRadius.circular(16),
                               border: Border.all(
                                   color: _selectedDeadline != null
                                       ? AppColors.primaryBlue
@@ -614,10 +631,13 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.backgroundCard,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: AppColors.backgroundWhite,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: AppColors.glassBorder),
+        ),
         title: Text('Add New Faculty',
-            style: GoogleFonts.outfit(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
+            style: GoogleFonts.outfit(color: AppColors.textPrimary, fontWeight: FontWeight.w800)),
         content: SingleChildScrollView(
           child: Form(
             key: dialogFormKey,
@@ -626,50 +646,45 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
               children: [
                 TextFormField(
                   controller: nameController,
-                  style: const TextStyle(color: Colors.white),
+                  style: GoogleFonts.outfit(color: AppColors.textPrimary),
                   decoration: const InputDecoration(
                     labelText: 'Faculty Name',
-                    labelStyle: TextStyle(color: Colors.white70),
                   ),
                   validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter faculty name' : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: emailController,
-                  style: const TextStyle(color: Colors.white),
+                  style: GoogleFonts.outfit(color: AppColors.textPrimary),
                   decoration: const InputDecoration(
                     labelText: 'Email Address',
-                    labelStyle: TextStyle(color: Colors.white70),
                   ),
                   validator: (v) => (v == null || !v.contains('@')) ? 'Enter valid email' : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: deptController,
-                  style: const TextStyle(color: Colors.white),
+                  style: GoogleFonts.outfit(color: AppColors.textPrimary),
                   decoration: const InputDecoration(
                     labelText: 'Department',
-                    labelStyle: TextStyle(color: Colors.white70),
                   ),
                   validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter department' : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: desigController,
-                  style: const TextStyle(color: Colors.white),
+                  style: GoogleFonts.outfit(color: AppColors.textPrimary),
                   decoration: const InputDecoration(
                     labelText: 'Designation',
-                    labelStyle: TextStyle(color: Colors.white70),
                   ),
                   validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter designation' : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: phoneController,
-                  style: const TextStyle(color: Colors.white),
+                  style: GoogleFonts.outfit(color: AppColors.textPrimary),
                   decoration: const InputDecoration(
                     labelText: 'Phone Number',
-                    labelStyle: TextStyle(color: Colors.white70),
                   ),
                 ),
               ],
@@ -694,7 +709,10 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
                 if (ctx.mounted) Navigator.pop(ctx);
               }
             },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primaryBlue,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            ),
             child: Text('Add Faculty',
                 style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w600)),
           ),

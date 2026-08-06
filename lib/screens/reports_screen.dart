@@ -43,9 +43,9 @@ class _ReportsScreenState extends State<ReportsScreen>
     final perfData = provider.departmentPerformance;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundDark,
+      backgroundColor: AppColors.backgroundWhite,
       appBar: AppBar(
-        backgroundColor: AppColors.backgroundDark,
+        backgroundColor: AppColors.backgroundWhite,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
@@ -54,7 +54,7 @@ class _ReportsScreenState extends State<ReportsScreen>
           'Reports',
           style: GoogleFonts.outfit(
             color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
           ),
         ),
         bottom: TabBar(
@@ -72,13 +72,16 @@ class _ReportsScreenState extends State<ReportsScreen>
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildOverviewTab(stats, completionRate, total),
-          _buildMonthlyTab(monthlyData),
-          _buildFacultyTab(perfData),
-        ],
+      body: Container(
+        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+        child: TabBarView(
+          controller: _tabController,
+          children: [
+            _buildOverviewTab(stats, completionRate, total),
+            _buildMonthlyTab(monthlyData),
+            _buildFacultyTab(perfData),
+          ],
+        ),
       ),
     );
   }
@@ -402,7 +405,7 @@ class _ReportsScreenState extends State<ReportsScreen>
                                   FlDotCirclePainter(
                                 radius: 4,
                                 color: AppColors.primaryBlue,
-                                strokeColor: AppColors.backgroundDark,
+                                strokeColor: AppColors.backgroundWhite,
                                 strokeWidth: 2,
                               ),
                             ),
@@ -431,7 +434,7 @@ class _ReportsScreenState extends State<ReportsScreen>
                                   FlDotCirclePainter(
                                 radius: 4,
                                 color: AppColors.statusCompleted,
-                                strokeColor: AppColors.backgroundDark,
+                                strokeColor: AppColors.backgroundWhite,
                                 strokeWidth: 2,
                               ),
                             ),
@@ -660,9 +663,10 @@ class _ReportsScreenState extends State<ReportsScreen>
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.backgroundCard,
-                  borderRadius: BorderRadius.circular(14),
+                  color: AppColors.backgroundWhite,
+                  borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: AppColors.glassBorder),
+                  boxShadow: AppColors.softShadow,
                 ),
                 child: Row(
                   children: [

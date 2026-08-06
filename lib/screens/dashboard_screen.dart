@@ -29,7 +29,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    // Fast loading transition
     Future.delayed(const Duration(milliseconds: 400), () {
       if (mounted) setState(() => _isLoading = false);
     });
@@ -44,49 +43,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final recentTasks = tasks.take(3).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundDark,
+      backgroundColor: AppColors.backgroundWhite,
       drawer: const AppDrawer(selectedIndex: 0),
-      body: Stack(
-        children: [
-          // Background gradient header
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 220,
-            child: Container(
-              decoration: const BoxDecoration(
-                gradient: AppColors.primaryGradient,
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(32),
-                  bottomRight: Radius.circular(32),
-                ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: AppColors.backgroundGradient,
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              // App Bar
+              _buildAppBar(context),
+
+              // Scrollable Content
+              Expanded(
+                child: _isLoading
+                    ? _buildShimmerContent()
+                    : _buildContent(user, stats, recentTasks),
               ),
-            ),
+            ],
           ),
-
-          SafeArea(
-            child: Column(
-              children: [
-                // App Bar
-                _buildAppBar(context),
-
-                // Scrollable Content
-                Expanded(
-                  child: _isLoading
-                      ? _buildShimmerContent()
-                      : _buildContent(user, stats, recentTasks),
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
       bottomNavigationBar: _buildBottomNav(context),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () =>
             Navigator.pushNamed(context, AppRoutes.assignTask),
-        backgroundColor: AppColors.primaryPurple,
+        backgroundColor: AppColors.primaryBlue,
         icon: const Icon(Icons.add_rounded, color: Colors.white),
         label: Text(
           'New Task',
@@ -100,7 +83,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildAppBar(BuildContext context) {
     final unread = context.watch<TaskProvider>().unreadNotificationCount;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Row(
         children: [
           Builder(
@@ -109,11 +92,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.backgroundWhite,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.glassBorder),
+                  boxShadow: AppColors.softShadow,
                 ),
                 child: const Icon(Icons.menu_rounded,
-                    color: Colors.white, size: 22),
+                    color: AppColors.primaryBlue, size: 22),
               ),
             ),
           ),
@@ -121,9 +106,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Text(
             'EduTask Pro',
             style: GoogleFonts.outfit(
-              color: Colors.white,
+              color: AppColors.textPrimary,
               fontSize: 20,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
             ),
           ),
           const Spacer(),
@@ -135,32 +120,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
+                    color: AppColors.backgroundWhite,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.glassBorder),
+                    boxShadow: AppColors.softShadow,
                   ),
                   child: const Icon(Icons.notifications_outlined,
-                      color: Colors.white, size: 22),
+                      color: AppColors.primaryBlue, size: 22),
                 ),
               ),
               if (unread > 0)
                 Positioned(
-                  top: 4,
-                  right: 4,
+                  right: 6,
+                  top: 6,
                   child: Container(
-                    width: 16,
-                    height: 16,
+                    padding: const EdgeInsets.all(4),
                     decoration: const BoxDecoration(
                       color: AppColors.priorityHigh,
                       shape: BoxShape.circle,
                     ),
-                    child: Center(
-                      child: Text(
-                        '$unread',
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold),
+                    constraints: const BoxConstraints(
+                      minWidth: 16,
+                      minHeight: 16,
+                    ),
+                    child: Text(
+                      unread > 9 ? '9+' : '$unread',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
                       ),
+                      textAlign: TextAlign.center,
                     ),
                   ),
                 ),
@@ -173,11 +163,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildShimmerContent() {
     return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          const SizedBox(height: 8),
-          const ShimmerLoader(height: 120, borderRadius: 20),
+          const ShimmerLoader(height: 120, borderRadius: 24),
           const SizedBox(height: 20),
           GridView.builder(
             shrinkWrap: true,
@@ -198,8 +188,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildContent(dynamic user, Map<String, int> stats, List tasks) {
-    final recentTasks = tasks.take(3).toList();
+  Widget _buildContent(dynamic user, Map<String, int> stats, List recentTasks) {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
@@ -308,9 +297,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+          gradient: AppColors.primaryGradient,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: AppColors.buttonShadow,
         ),
         child: Row(
           children: [
@@ -321,7 +310,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Text(
                     '$greeting,',
                     style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.8),
+                      color: Colors.white.withValues(alpha: 0.85),
                       fontSize: 14,
                     ),
                   ),
@@ -329,8 +318,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     user.name,
                     style: GoogleFonts.outfit(
                       color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -338,18 +327,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Text(
                     user.designation,
                     style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.65),
-                      fontSize: 12,
+                      color: Colors.white.withValues(alpha: 0.75),
+                      fontSize: 13,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   Row(
                     children: [
                       Text(
-                        '$completion% Complete',
+                        '$completion% Completed',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           fontSize: 13,
                         ),
                       ),
@@ -357,13 +346,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   const SizedBox(height: 6),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(6),
                     child: LinearProgressIndicator(
                       value: completion / 100,
-                      backgroundColor: Colors.white.withValues(alpha: 0.2),
-                      valueColor:
-                          const AlwaysStoppedAnimation(Colors.white),
-                      minHeight: 5,
+                      backgroundColor: Colors.white.withValues(alpha: 0.25),
+                      valueColor: const AlwaysStoppedAnimation(Colors.white),
+                      minHeight: 6,
                     ),
                   ),
                 ],
@@ -372,7 +360,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(width: 16),
             CircleAvatar(
               radius: 36,
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              backgroundColor: Colors.white.withValues(alpha: 0.25),
               child: Text(
                 user.avatarInitials,
                 style: GoogleFonts.outfit(
@@ -476,7 +464,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         'label': 'Calendar',
         'icon': Icons.calendar_month_rounded,
         'route': AppRoutes.calendar,
-        'color': AppColors.statusInProgress,
+        'color': AppColors.accentLightBlue,
       },
       {
         'label': 'Reports',
@@ -498,22 +486,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       right: action != actions.last ? 10 : 0),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
-                    color: (action['color'] as Color).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color:
-                          (action['color'] as Color).withValues(alpha: 0.25),
-                    ),
+                    color: AppColors.backgroundWhite,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.glassBorder),
+                    boxShadow: AppColors.softShadow,
                   ),
                   child: Column(
                     children: [
-                      Icon(action['icon'] as IconData,
-                          color: action['color'] as Color, size: 24),
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: (action['color'] as Color).withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(action['icon'] as IconData,
+                            color: action['color'] as Color, size: 20),
+                      ),
                       const SizedBox(height: 6),
                       Text(
                         action['label'] as String,
                         style: GoogleFonts.outfit(
-                          color: action['color'] as Color,
+                          color: AppColors.textPrimary,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -541,8 +534,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 'Task Status Distribution',
                 style: GoogleFonts.outfit(
                   color: AppColors.textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 16),
@@ -638,8 +631,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 'Monthly Task Progress',
                 style: GoogleFonts.outfit(
                   color: AppColors.textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 16),
@@ -688,7 +681,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       show: true,
                       drawVerticalLine: false,
                       getDrawingHorizontalLine: (_) => FlLine(
-                        color: AppColors.glassBorder.withValues(alpha: 0.2),
+                        color: AppColors.glassBorder,
                         strokeWidth: 0.5,
                       ),
                     ),
@@ -838,7 +831,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.15),
+                      color: color.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(icon, color: color, size: 16),
@@ -859,7 +852,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         Text(
                           activity['subtitle']!,
                           style: GoogleFonts.outfit(
-                              color: AppColors.textMuted, fontSize: 11),
+                              color: AppColors.textSecondary, fontSize: 11),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),

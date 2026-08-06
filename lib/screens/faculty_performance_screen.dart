@@ -42,9 +42,9 @@ class _FacultyPerformanceScreenState extends State<FacultyPerformanceScreen> {
 
     if (sortedFaculty.isEmpty) {
       return Scaffold(
-        backgroundColor: AppColors.backgroundDark,
+        backgroundColor: AppColors.backgroundWhite,
         appBar: AppBar(
-          backgroundColor: AppColors.backgroundDark,
+          backgroundColor: AppColors.backgroundWhite,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
             onPressed: () => Navigator.pop(context),
@@ -53,7 +53,7 @@ class _FacultyPerformanceScreenState extends State<FacultyPerformanceScreen> {
             'Faculty Performance',
             style: GoogleFonts.outfit(
               color: AppColors.textPrimary,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
             ),
           ),
         ),
@@ -68,9 +68,9 @@ class _FacultyPerformanceScreenState extends State<FacultyPerformanceScreen> {
     final topPerformer = sortedFaculty.first;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundDark,
+      backgroundColor: AppColors.backgroundWhite,
       appBar: AppBar(
-        backgroundColor: AppColors.backgroundDark,
+        backgroundColor: AppColors.backgroundWhite,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
@@ -79,12 +79,16 @@ class _FacultyPerformanceScreenState extends State<FacultyPerformanceScreen> {
           'Faculty Performance',
           style: GoogleFonts.outfit(
             color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
           ),
         ),
         actions: [
           PopupMenuButton<String>(
-            color: AppColors.backgroundCard,
+            color: AppColors.backgroundWhite,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: AppColors.glassBorder),
+            ),
             icon: const Icon(Icons.sort_rounded, color: AppColors.primaryBlue),
             onSelected: (v) => setState(() => _sortBy = v),
             itemBuilder: (_) => [
@@ -95,7 +99,9 @@ class _FacultyPerformanceScreenState extends State<FacultyPerformanceScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
+      body: Container(
+        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+        child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -333,9 +339,10 @@ class _FacultyPerformanceScreenState extends State<FacultyPerformanceScreen> {
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.backgroundCard,
-                        borderRadius: BorderRadius.circular(16),
+                        color: AppColors.backgroundWhite,
+                        borderRadius: BorderRadius.circular(24),
                         border: Border.all(color: AppColors.glassBorder),
+                        boxShadow: AppColors.softShadow,
                       ),
                       child: Column(
                         children: [
@@ -475,6 +482,7 @@ class _FacultyPerformanceScreenState extends State<FacultyPerformanceScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

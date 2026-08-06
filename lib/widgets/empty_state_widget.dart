@@ -25,7 +25,7 @@ class EmptyStateWidget extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
         child: FadeInUp(
-          duration: const Duration(milliseconds: 600),
+          duration: const Duration(milliseconds: 500),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -34,24 +34,12 @@ class EmptyStateWidget extends StatelessWidget {
                 height: 80,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColors.primaryBlue.withValues(alpha: 0.15),
-                      AppColors.primaryPurple.withValues(alpha: 0.15),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: AppColors.primaryBlue.withValues(alpha: 0.1),
                   border: Border.all(
-                    color: AppColors.glassBorder.withValues(alpha: 0.4),
+                    color: AppColors.primaryBlue.withValues(alpha: 0.2),
+                    width: 1.5,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primaryPurple.withValues(alpha: 0.1),
-                      blurRadius: 20,
-                      spreadRadius: 2,
-                    ),
-                  ],
+                  boxShadow: AppColors.softShadow,
                 ),
                 child: Icon(
                   icon,
@@ -65,7 +53,7 @@ class EmptyStateWidget extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: GoogleFonts.outfit(
                   color: AppColors.textPrimary,
-                  fontSize: 19,
+                  fontSize: 20,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -74,32 +62,39 @@ class EmptyStateWidget extends StatelessWidget {
                 message,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.outfit(
-                  color: AppColors.textMuted,
+                  color: AppColors.textSecondary,
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
-                  height: 1.4,
+                  height: 1.5,
                 ),
               ),
               if (actionLabel != null && onAction != null) ...[
-                const SizedBox(height: 20),
-                ElevatedButton.icon(
-                  onPressed: onAction,
-                  icon: const Icon(Icons.add_rounded, color: Colors.white, size: 18),
-                  label: Text(
-                    actionLabel!,
-                    style: GoogleFonts.outfit(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                      color: Colors.white,
-                    ),
+                const SizedBox(height: 24),
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: AppColors.primaryGradient,
+                    borderRadius: BorderRadius.circular(30),
+                    boxShadow: AppColors.buttonShadow,
                   ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryPurple,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                  child: ElevatedButton.icon(
+                    onPressed: onAction,
+                    icon: const Icon(Icons.add_rounded, color: Colors.white, size: 18),
+                    label: Text(
+                      actionLabel!,
+                      style: GoogleFonts.outfit(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        color: Colors.white,
+                      ),
                     ),
-                    elevation: 4,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      shadowColor: Colors.transparent,
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
                   ),
                 ),
               ],

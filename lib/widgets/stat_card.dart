@@ -63,26 +63,13 @@ class _StatCardState extends State<StatCard>
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                widget.color.withValues(alpha: 0.25),
-                widget.color.withValues(alpha: 0.1),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(16),
+            color: AppColors.backgroundWhite,
+            borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: widget.color.withValues(alpha: 0.3),
+              color: AppColors.glassBorder,
               width: 1,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: widget.color.withValues(alpha: 0.15),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            boxShadow: AppColors.softShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,22 +78,22 @@ class _StatCardState extends State<StatCard>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: widget.color.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(10),
+                      color: widget.color.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Icon(widget.icon, color: widget.color, size: 20),
+                    child: Icon(widget.icon, color: widget.color, size: 22),
                   ),
                   if (widget.percentChange != null)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
+                          horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: widget.percentChange! >= 0
-                            ? AppColors.statusCompleted.withValues(alpha: 0.2)
-                            : AppColors.priorityHigh.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(6),
+                            ? AppColors.statusCompleted.withValues(alpha: 0.12)
+                            : AppColors.priorityHigh.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -142,16 +129,16 @@ class _StatCardState extends State<StatCard>
                 style: GoogleFonts.outfit(
                   color: AppColors.textPrimary,
                   fontSize: 28,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               Text(
                 widget.label,
                 style: GoogleFonts.outfit(
                   color: AppColors.textSecondary,
                   fontSize: 13,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               if (widget.subtitle != null) ...[

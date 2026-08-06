@@ -25,12 +25,11 @@ class ProfileScreen extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-            bottom: MediaQuery.of(ctx).viewInsets.bottom),
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         child: Container(
           decoration: const BoxDecoration(
-            color: AppColors.backgroundCard,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            color: AppColors.backgroundWhite,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
           padding: const EdgeInsets.all(24),
           child: SingleChildScrollView(
@@ -53,7 +52,7 @@ class ProfileScreen extends StatelessWidget {
                   'Edit Profile',
                   style: GoogleFonts.outfit(
                     color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                     fontSize: 20,
                   ),
                 ),
@@ -80,8 +79,7 @@ class ProfileScreen extends StatelessWidget {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryBlue,
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                     ),
                     child: Text(
                       'Save Changes',
@@ -102,8 +100,7 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _editField(
-      String label, TextEditingController ctrl, IconData icon) {
+  Widget _editField(String label, TextEditingController ctrl, IconData icon) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: TextField(
@@ -111,23 +108,8 @@ class ProfileScreen extends StatelessWidget {
         style: GoogleFonts.outfit(color: AppColors.textPrimary),
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: GoogleFonts.outfit(color: AppColors.textMuted),
+          labelStyle: GoogleFonts.outfit(color: AppColors.textSecondary),
           prefixIcon: Icon(icon, color: AppColors.primaryBlue, size: 20),
-          filled: true,
-          fillColor: AppColors.glassSurface,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.glassBorder),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.glassBorder),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide:
-                const BorderSide(color: AppColors.primaryBlue, width: 1.5),
-          ),
         ),
       ),
     );
@@ -149,10 +131,7 @@ class ProfileScreen extends StatelessWidget {
         ),
         title: Text(
           'My Profile',
-          style: GoogleFonts.outfit(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-          ),
+          style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
@@ -161,156 +140,147 @@ class ProfileScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: AppColors.primaryGradient,
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              const SizedBox(height: 20),
-              // Avatar
-              FadeInDown(
-                child: Hero(
-                  tag: 'profile_avatar',
-                  child: CircleAvatar(
-                    radius: 50,
-                    backgroundColor: Colors.white.withValues(alpha: 0.25),
-                    child: Text(
-                      user.avatarInitials,
-                      style: GoogleFonts.outfit(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+      body: Column(
+        children: [
+          // Header with gradient
+          Container(
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              gradient: AppColors.primaryGradient,
+            ),
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(0, 20, 0, 32),
+                child: Column(
+                  children: [
+                    FadeInDown(
+                      child: Hero(
+                        tag: 'profile_avatar',
+                        child: CircleAvatar(
+                          radius: 50,
+                          backgroundColor: Colors.white.withValues(alpha: 0.25),
+                          child: Text(
+                            user.avatarInitials,
+                            style: GoogleFonts.outfit(
+                              fontSize: 32,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 14),
+                    FadeInUp(
+                      delay: const Duration(milliseconds: 100),
+                      child: Text(
+                        user.name,
+                        style: GoogleFonts.outfit(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    FadeInUp(
+                      delay: const Duration(milliseconds: 150),
+                      child: Text(
+                        user.designation,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.8),
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                    FadeInUp(
+                      delay: const Duration(milliseconds: 180),
+                      child: Text(
+                        user.department,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.65),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 14),
-              FadeInUp(
-                delay: const Duration(milliseconds: 100),
-                child: Text(
-                  user.name,
-                  style: GoogleFonts.outfit(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-              FadeInUp(
-                delay: const Duration(milliseconds: 150),
-                child: Text(
-                  user.designation,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white70,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-              FadeInUp(
-                delay: const Duration(milliseconds: 180),
-                child: Text(
-                  user.department,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white54,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
+            ),
+          ),
 
-              // Details sheet
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: const BoxDecoration(
-                    color: AppColors.backgroundDark,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(30),
-                      topRight: Radius.circular(30),
-                    ),
+          // Details sheet
+          Expanded(
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: AppColors.backgroundGradient,
+              ),
+              child: ListView(
+                padding: const EdgeInsets.all(20),
+                children: [
+                  FadeInUp(
+                    delay: const Duration(milliseconds: 200),
+                    child: _buildInfoCard(context, user),
                   ),
-                  child: ListView(
-                    padding: const EdgeInsets.all(24),
-                    children: [
-                      FadeInUp(
-                        delay: const Duration(milliseconds: 200),
-                        child: _buildInfoCard(context, user),
-                      ),
-                      const SizedBox(height: 20),
-                      FadeInUp(
-                        delay: const Duration(milliseconds: 300),
-                        child: GlassCard(
-                          padding: const EdgeInsets.all(20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                  const SizedBox(height: 16),
+                  FadeInUp(
+                    delay: const Duration(milliseconds: 300),
+                    child: GlassCard(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Task Statistics',
+                            style: GoogleFonts.outfit(
+                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
-                              Text(
-                                'Task Statistics',
-                                style: GoogleFonts.outfit(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15,
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceAround,
-                                children: [
-                                  _metricCol('Total',
-                                      '${stats['total']}', AppColors.primaryBlue),
-                                  _metricCol('Done',
-                                      '${stats['completed']}', AppColors.statusCompleted),
-                                  _metricCol('Pending',
-                                      '${stats['pending']}', AppColors.statusPending),
-                                  _metricCol('Overdue',
-                                      '${stats['overdue']}', AppColors.statusOverdue),
-                                ],
-                              ),
+                              _metricCol('Total', '${stats['total']}', AppColors.primaryBlue),
+                              _metricCol('Done', '${stats['completed']}', AppColors.statusCompleted),
+                              _metricCol('Pending', '${stats['pending']}', AppColors.statusPending),
+                              _metricCol('Overdue', '${stats['overdue']}', AppColors.statusOverdue),
                             ],
                           ),
-                        ),
+                        ],
                       ),
-                      const SizedBox(height: 24),
-                      FadeInUp(
-                        delay: const Duration(milliseconds: 400),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            onPressed: () {
-                              Navigator.pushNamedAndRemoveUntil(
-                                  context, AppRoutes.login, (_) => false);
-                            },
-                            icon: const Icon(Icons.logout_rounded,
-                                color: AppColors.statusOverdue),
-                            label: Text(
-                              'Logout',
-                              style: GoogleFonts.outfit(
-                                  color: AppColors.statusOverdue,
-                                  fontWeight: FontWeight.w600),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(
-                                  color: AppColors.statusOverdue),
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 30),
-                    ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 24),
+                  FadeInUp(
+                    delay: const Duration(milliseconds: 400),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.pushNamedAndRemoveUntil(
+                              context, AppRoutes.login, (_) => false);
+                        },
+                        icon: const Icon(Icons.logout_rounded, color: AppColors.statusOverdue),
+                        label: Text(
+                          'Logout',
+                          style: GoogleFonts.outfit(
+                              color: AppColors.statusOverdue, fontWeight: FontWeight.w600),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: AppColors.statusOverdue),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 30),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -356,14 +326,13 @@ class ProfileScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label,
-                    style: GoogleFonts.outfit(
-                        color: AppColors.textMuted, fontSize: 11)),
+                    style: GoogleFonts.outfit(color: AppColors.textMuted, fontSize: 11)),
                 const SizedBox(height: 2),
                 Text(value,
                     style: GoogleFonts.outfit(
                         color: AppColors.textPrimary,
                         fontSize: 14,
-                        fontWeight: FontWeight.w500)),
+                        fontWeight: FontWeight.w600)),
               ],
             ),
           ),
@@ -393,8 +362,7 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           label,
-          style: GoogleFonts.outfit(
-              fontSize: 11, color: AppColors.textMuted),
+          style: GoogleFonts.outfit(fontSize: 11, color: AppColors.textMuted),
         ),
       ],
     );

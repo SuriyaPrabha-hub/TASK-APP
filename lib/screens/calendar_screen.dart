@@ -25,8 +25,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Map<DateTime, List<TaskModel>> _getTaskEvents(List<TaskModel> tasks) {
     final map = <DateTime, List<TaskModel>>{};
     for (final task in tasks) {
-      final date = DateTime(
-          task.deadline.year, task.deadline.month, task.deadline.day);
+      final date = DateTime(task.deadline.year, task.deadline.month, task.deadline.day);
       map[date] = (map[date] ?? [])..add(task);
     }
     return map;
@@ -45,19 +44,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
         : _getEventsForDay(allTasks, DateTime.now());
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundDark,
+      backgroundColor: AppColors.backgroundWhite,
       appBar: AppBar(
-        backgroundColor: AppColors.backgroundDark,
+        backgroundColor: AppColors.backgroundWhite,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded,
-              color: AppColors.textPrimary),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'Calendar',
           style: GoogleFonts.outfit(
             color: AppColors.textPrimary,
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w800,
             fontSize: 20,
           ),
         ),
@@ -71,234 +69,242 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // Calendar
-          FadeInDown(
-            child: Container(
-              margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              decoration: BoxDecoration(
-                color: AppColors.backgroundCard,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.glassBorder),
-              ),
-              child: TableCalendar<TaskModel>(
-                firstDay: DateTime.utc(2024, 1, 1),
-                lastDay: DateTime.utc(2026, 12, 31),
-                focusedDay: _focusedDay,
-                selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
-                calendarFormat: _calendarFormat,
-                eventLoader: (day) => _getEventsForDay(allTasks, day),
-                startingDayOfWeek: StartingDayOfWeek.monday,
-                calendarStyle: CalendarStyle(
-                  outsideDaysVisible: false,
-                  defaultTextStyle: GoogleFonts.outfit(
-                      color: AppColors.textPrimary, fontSize: 13),
-                  weekendTextStyle: GoogleFonts.outfit(
-                      color: AppColors.priorityHigh, fontSize: 13),
-                  selectedDecoration: const BoxDecoration(
-                    gradient: AppColors.primaryGradient,
-                    shape: BoxShape.circle,
-                  ),
-                  todayDecoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withValues(alpha: 0.3),
-                    shape: BoxShape.circle,
-                  ),
-                  todayTextStyle: GoogleFonts.outfit(
-                    color: AppColors.primaryBlue,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  ),
-                  markerDecoration: const BoxDecoration(
-                    color: AppColors.primaryPurple,
-                    shape: BoxShape.circle,
-                  ),
-                  markerSize: 5,
-                  markersMaxCount: 3,
-                  cellMargin: const EdgeInsets.all(4),
+      body: Container(
+        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+        child: Column(
+          children: [
+            // Calendar
+            FadeInDown(
+              child: Container(
+                margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                decoration: BoxDecoration(
+                  color: AppColors.backgroundWhite,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppColors.glassBorder),
+                  boxShadow: AppColors.softShadow,
                 ),
-                headerStyle: HeaderStyle(
-                  formatButtonVisible: true,
-                  titleCentered: true,
-                  formatButtonDecoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                        color: AppColors.primaryBlue.withValues(alpha: 0.3)),
-                  ),
-                  formatButtonTextStyle: GoogleFonts.outfit(
-                    color: AppColors.primaryBlue,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  titleTextStyle: GoogleFonts.outfit(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                  ),
-                  leftChevronIcon: const Icon(Icons.chevron_left_rounded,
-                      color: AppColors.textPrimary),
-                  rightChevronIcon: const Icon(Icons.chevron_right_rounded,
-                      color: AppColors.textPrimary),
-                ),
-                daysOfWeekStyle: DaysOfWeekStyle(
-                  weekdayStyle: GoogleFonts.outfit(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  weekendStyle: GoogleFonts.outfit(
-                    color: AppColors.priorityHigh.withValues(alpha: 0.7),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                onDaySelected: (selected, focused) {
-                  setState(() {
-                    _selectedDay = selected;
-                    _focusedDay = focused;
-                  });
-                },
-                onFormatChanged: (format) {
-                  setState(() => _calendarFormat = format);
-                },
-                onPageChanged: (focusedDay) {
-                  _focusedDay = focusedDay;
-                },
-              ),
-            ),
-          ),
-
-          // Selected day tasks
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Text(
-                  _selectedDay != null
-                      ? 'Tasks on ${AppHelpers.formatDate(_selectedDay!)}'
-                      : 'Tasks Today',
-                  style: GoogleFonts.outfit(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                  ),
-                ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    '${selectedTasks.length}',
-                    style: GoogleFonts.outfit(
+                child: TableCalendar<TaskModel>(
+                  firstDay: DateTime.utc(2024, 1, 1),
+                  lastDay: DateTime.utc(2027, 12, 31),
+                  focusedDay: _focusedDay,
+                  selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
+                  calendarFormat: _calendarFormat,
+                  eventLoader: (day) => _getEventsForDay(allTasks, day),
+                  startingDayOfWeek: StartingDayOfWeek.monday,
+                  calendarStyle: CalendarStyle(
+                    outsideDaysVisible: false,
+                    defaultTextStyle: GoogleFonts.outfit(
+                        color: AppColors.textPrimary, fontSize: 13),
+                    weekendTextStyle: GoogleFonts.outfit(
+                        color: AppColors.priorityHigh, fontSize: 13),
+                    selectedDecoration: const BoxDecoration(
+                      gradient: AppColors.primaryGradient,
+                      shape: BoxShape.circle,
+                    ),
+                    selectedTextStyle: GoogleFonts.outfit(
+                        color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+                    todayDecoration: BoxDecoration(
+                      color: AppColors.primaryBlue.withValues(alpha: 0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    todayTextStyle: GoogleFonts.outfit(
                       color: AppColors.primaryBlue,
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          Expanded(
-            child: selectedTasks.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.event_available_rounded,
-                            color: AppColors.textMuted, size: 48),
-                        const SizedBox(height: 12),
-                        Text(
-                          'No tasks on this day',
-                          style: GoogleFonts.outfit(
-                            color: AppColors.textMuted,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ],
+                    markerDecoration: const BoxDecoration(
+                      color: AppColors.primaryPurple,
+                      shape: BoxShape.circle,
                     ),
-                  )
-                : ListView.builder(
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: selectedTasks.length,
-                    itemBuilder: (context, index) {
-                      final task = selectedTasks[index];
-                      return FadeInUp(
-                        duration: Duration(
-                            milliseconds: 300 + (index * 100)),
-                        child: GestureDetector(
-                          onTap: () => Navigator.pushNamed(
-                            context,
-                            AppRoutes.taskDetail,
-                            arguments: task,
-                          ),
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: AppColors.backgroundCard,
-                              borderRadius: BorderRadius.circular(14),
-                              border:
-                                  Border.all(color: AppColors.glassBorder),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 4,
-                                  height: 48,
-                                  decoration: BoxDecoration(
-                                    color: AppHelpers.priorityColor(
-                                        task.priority),
-                                    borderRadius:
-                                        BorderRadius.circular(4),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        task.title,
-                                        style: GoogleFonts.outfit(
-                                          color: AppColors.textPrimary,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 13,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        task.assignedTo,
-                                        style: GoogleFonts.outfit(
-                                          color: AppColors.textMuted,
-                                          fontSize: 11,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                PriorityChip(priority: task.priority),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+                    markerSize: 5,
+                    markersMaxCount: 3,
+                    cellMargin: const EdgeInsets.all(4),
                   ),
-          ),
-        ],
+                  headerStyle: HeaderStyle(
+                    formatButtonVisible: true,
+                    titleCentered: true,
+                    formatButtonDecoration: BoxDecoration(
+                      color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.3)),
+                    ),
+                    formatButtonTextStyle: GoogleFonts.outfit(
+                      color: AppColors.primaryBlue,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    titleTextStyle: GoogleFonts.outfit(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
+                    leftChevronIcon: const Icon(Icons.chevron_left_rounded,
+                        color: AppColors.textPrimary),
+                    rightChevronIcon: const Icon(Icons.chevron_right_rounded,
+                        color: AppColors.textPrimary),
+                  ),
+                  daysOfWeekStyle: DaysOfWeekStyle(
+                    weekdayStyle: GoogleFonts.outfit(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    weekendStyle: GoogleFonts.outfit(
+                      color: AppColors.priorityHigh.withValues(alpha: 0.8),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  onDaySelected: (selected, focused) {
+                    setState(() {
+                      _selectedDay = selected;
+                      _focusedDay = focused;
+                    });
+                  },
+                  onFormatChanged: (format) {
+                    setState(() => _calendarFormat = format);
+                  },
+                  onPageChanged: (focusedDay) {
+                    _focusedDay = focusedDay;
+                  },
+                ),
+              ),
+            ),
+
+            // Selected day tasks header
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  Text(
+                    _selectedDay != null
+                        ? 'Tasks on ${AppHelpers.formatDate(_selectedDay!)}'
+                        : 'Tasks Today',
+                    style: GoogleFonts.outfit(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.primaryBlue.withValues(alpha: 0.3)),
+                    ),
+                    child: Text(
+                      '${selectedTasks.length}',
+                      style: GoogleFonts.outfit(
+                        color: AppColors.primaryBlue,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            Expanded(
+              child: selectedTasks.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryBlue.withValues(alpha: 0.08),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.event_available_rounded,
+                                color: AppColors.primaryBlue, size: 40),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'No tasks on this day',
+                            style: GoogleFonts.outfit(
+                              color: AppColors.textSecondary,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.builder(
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: selectedTasks.length,
+                      itemBuilder: (context, index) {
+                        final task = selectedTasks[index];
+                        return FadeInUp(
+                          duration: Duration(milliseconds: 300 + (index * 80)),
+                          child: GestureDetector(
+                            onTap: () => Navigator.pushNamed(
+                              context,
+                              AppRoutes.taskDetail,
+                              arguments: task,
+                            ),
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: AppColors.backgroundWhite,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(color: AppColors.glassBorder),
+                                boxShadow: AppColors.softShadow,
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 4,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      color: AppHelpers.priorityColor(task.priority),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          task.title,
+                                          style: GoogleFonts.outfit(
+                                            color: AppColors.textPrimary,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 13,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          task.assignedTo,
+                                          style: GoogleFonts.outfit(
+                                            color: AppColors.textMuted,
+                                            fontSize: 11,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  PriorityChip(priority: task.priority),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
