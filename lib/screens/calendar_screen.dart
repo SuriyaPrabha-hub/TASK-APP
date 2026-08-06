@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:animate_do/animate_do.dart';
-import '../services/dummy_data_service.dart';
+import 'package:provider/provider.dart';
+import '../providers/task_provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../utils/helpers.dart';
@@ -21,9 +22,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
   DateTime? _selectedDay;
   CalendarFormat _calendarFormat = CalendarFormat.month;
 
-  Map<DateTime, List<TaskModel>> get _taskEvents {
+  Map<DateTime, List<TaskModel>> _getTaskEvents(List<TaskModel> tasks) {
     final map = <DateTime, List<TaskModel>>{};
-    for (final task in DummyDataService.tasks) {
+    for (final task in tasks) {
       final date = DateTime(
           task.deadline.year, task.deadline.month, task.deadline.day);
       map[date] = (map[date] ?? [])..add(task);
@@ -31,16 +32,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return map;
   }
 
-  List<TaskModel> _getEventsForDay(DateTime day) {
+  List<TaskModel> _getEventsForDay(List<TaskModel> allTasks, DateTime day) {
     final key = DateTime(day.year, day.month, day.day);
-    return _taskEvents[key] ?? [];
+    return _getTaskEvents(allTasks)[key] ?? [];
   }
 
   @override
   Widget build(BuildContext context) {
+    final allTasks = context.watch<TaskProvider>().tasks;
     final selectedTasks = _selectedDay != null
-        ? _getEventsForDay(_selectedDay!)
-        : _getEventsForDay(DateTime.now());
+        ? _getEventsForDay(allTasks, _selectedDay!)
+        : _getEventsForDay(allTasks, DateTime.now());
 
     return Scaffold(
       backgroundColor: AppColors.backgroundDark,
@@ -86,7 +88,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 focusedDay: _focusedDay,
                 selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
                 calendarFormat: _calendarFormat,
-                eventLoader: _getEventsForDay,
+                eventLoader: (day) => _getEventsForDay(allTasks, day),
                 startingDayOfWeek: StartingDayOfWeek.monday,
                 calendarStyle: CalendarStyle(
                   outsideDaysVisible: false,

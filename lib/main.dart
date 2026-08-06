@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'providers/task_provider.dart';
 import 'theme/app_theme.dart';
 import 'utils/app_routes.dart';
 import 'screens/splash_screen.dart';
@@ -16,8 +18,14 @@ import 'screens/faculty_performance_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/settings_screen.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => TaskProvider()..init(),
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -49,3 +57,4 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+

@@ -3,18 +3,19 @@ import 'package:animate_do/animate_do.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:percent_indicator/percent_indicator.dart';
+import 'package:provider/provider.dart';
 import '../models/user_model.dart';
-import '../services/dummy_data_service.dart';
+import '../providers/task_provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_routes.dart';
-import '../utils/helpers.dart';
+import '../widgets/empty_state_widget.dart';
 
 class FacultyTasksScreen extends StatelessWidget {
   const FacultyTasksScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final faculty = DummyDataService.faculty;
+    final faculty = context.watch<TaskProvider>().facultyList;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundDark,
@@ -34,6 +35,11 @@ class FacultyTasksScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.person_add_rounded,
+                color: AppColors.primaryBlue),
+            onPressed: () => _showAddFacultyDialog(context),
+          ),
           IconButton(
             icon: const Icon(Icons.assignment_add,
                 color: AppColors.primaryBlue),
@@ -77,25 +83,33 @@ class FacultyTasksScreen extends StatelessWidget {
 
           // Faculty List
           Expanded(
-            child: AnimationLimiter(
-              child: ListView.builder(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: faculty.length,
-                itemBuilder: (context, index) {
-                  return AnimationConfiguration.staggeredList(
-                    position: index,
-                    duration: const Duration(milliseconds: 400),
-                    child: SlideAnimation(
-                      verticalOffset: 30,
-                      child: FadeInAnimation(
-                        child: _FacultyCard(faculty: faculty[index]),
-                      ),
+            child: faculty.isEmpty
+                ? EmptyStateWidget(
+                    icon: Icons.people_outline_rounded,
+                    title: 'No Faculty Added',
+                    message: 'Add faculty members to begin assigning and tracking work.',
+                    actionLabel: 'Add Faculty',
+                    onAction: () => _showAddFacultyDialog(context),
+                  )
+                : AnimationLimiter(
+                    child: ListView.builder(
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: faculty.length,
+                      itemBuilder: (context, index) {
+                        return AnimationConfiguration.staggeredList(
+                          position: index,
+                          duration: const Duration(milliseconds: 400),
+                          child: SlideAnimation(
+                            verticalOffset: 30,
+                            child: FadeInAnimation(
+                              child: _FacultyCard(faculty: faculty[index]),
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
-            ),
+                  ),
           ),
         ],
       ),
@@ -348,4 +362,104 @@ class _FacultyCard extends StatelessWidget {
       ),
     );
   }
+}
+
+void _showAddFacultyDialog(BuildContext context) {
+  final nameController = TextEditingController();
+  final emailController = TextEditingController();
+  final deptController = TextEditingController(text: 'Computer Science & Engineering');
+  final desigController = TextEditingController(text: 'Assistant Professor');
+  final phoneController = TextEditingController();
+  final dialogFormKey = GlobalKey<FormState>();
+
+  showDialog(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: AppColors.backgroundCard,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text('Add New Faculty',
+          style: GoogleFonts.outfit(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
+      content: SingleChildScrollView(
+        child: Form(
+          key: dialogFormKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: nameController,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  labelText: 'Faculty Name',
+                  labelStyle: TextStyle(color: Colors.white70),
+                ),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter faculty name' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: emailController,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  labelText: 'Email Address',
+                  labelStyle: TextStyle(color: Colors.white70),
+                ),
+                validator: (v) => (v == null || !v.contains('@')) ? 'Enter valid email' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: deptController,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  labelText: 'Department',
+                  labelStyle: TextStyle(color: Colors.white70),
+                ),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter department' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: desigController,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  labelText: 'Designation',
+                  labelStyle: TextStyle(color: Colors.white70),
+                ),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter designation' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: phoneController,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  labelText: 'Phone Number',
+                  labelStyle: TextStyle(color: Colors.white70),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: Text('Cancel', style: GoogleFonts.outfit(color: AppColors.textMuted)),
+        ),
+        ElevatedButton(
+          onPressed: () async {
+            if (dialogFormKey.currentState!.validate()) {
+              await context.read<TaskProvider>().addFaculty(
+                    name: nameController.text.trim(),
+                    email: emailController.text.trim(),
+                    department: deptController.text.trim(),
+                    designation: desigController.text.trim(),
+                    phone: phoneController.text.trim(),
+                  );
+              if (ctx.mounted) Navigator.pop(ctx);
+            }
+          },
+          style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryBlue),
+          child: Text('Add Faculty',
+              style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w600)),
+        ),
+      ],
+    ),
+  );
 }

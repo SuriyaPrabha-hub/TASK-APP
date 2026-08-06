@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_routes.dart';
-import '../services/dummy_data_service.dart';
+import '../providers/task_provider.dart';
 
 class AppDrawer extends StatelessWidget {
   final int selectedIndex;
@@ -11,7 +12,7 @@ class AppDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = DummyDataService.currentUser;
+    final user = context.watch<TaskProvider>().currentUser;
 
     return Drawer(
       backgroundColor: AppColors.backgroundCard,

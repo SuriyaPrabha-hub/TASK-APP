@@ -28,4 +28,36 @@ class NotificationModel {
       taskId: json['taskId'] as String?,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'message': message,
+      'type': type,
+      'timestamp': timestamp.toIso8601String(),
+      'isRead': isRead,
+      'taskId': taskId,
+    };
+  }
+
+  NotificationModel copyWith({
+    String? id,
+    String? title,
+    String? message,
+    String? type,
+    DateTime? timestamp,
+    bool? isRead,
+    String? taskId,
+  }) {
+    return NotificationModel(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      message: message ?? this.message,
+      type: type ?? this.type,
+      timestamp: timestamp ?? this.timestamp,
+      isRead: isRead ?? this.isRead,
+      taskId: taskId ?? this.taskId,
+    );
+  }
 }

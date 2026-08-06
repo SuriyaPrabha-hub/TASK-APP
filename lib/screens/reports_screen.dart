@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../services/dummy_data_service.dart';
+import 'package:provider/provider.dart';
+import '../providers/task_provider.dart';
 import '../theme/app_colors.dart';
 import '../widgets/glass_card.dart';
 import '../widgets/section_header.dart';
+import '../widgets/empty_state_widget.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
@@ -32,10 +34,13 @@ class _ReportsScreenState extends State<ReportsScreen>
 
   @override
   Widget build(BuildContext context) {
-    final stats = DummyDataService.taskStats;
+    final provider = context.watch<TaskProvider>();
+    final stats = provider.taskStats;
     final total = stats['total']!;
     final completed = stats['completed']!;
     final completionRate = total > 0 ? (completed / total * 100).toInt() : 0;
+    final monthlyData = provider.monthlyTaskData;
+    final perfData = provider.departmentPerformance;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundDark,
@@ -52,15 +57,6 @@ class _ReportsScreenState extends State<ReportsScreen>
             fontWeight: FontWeight.w700,
           ),
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.download_rounded,
-                color: AppColors.primaryBlue),
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Report downloaded!')),
-            ),
-          ),
-        ],
         bottom: TabBar(
           controller: _tabController,
           labelColor: AppColors.primaryBlue,
@@ -79,16 +75,24 @@ class _ReportsScreenState extends State<ReportsScreen>
       body: TabBarView(
         controller: _tabController,
         children: [
-          _buildOverviewTab(stats, completionRate),
-          _buildMonthlyTab(),
-          _buildFacultyTab(),
+          _buildOverviewTab(stats, completionRate, total),
+          _buildMonthlyTab(monthlyData),
+          _buildFacultyTab(perfData),
         ],
       ),
     );
   }
 
-  Widget _buildOverviewTab(Map<String, int> stats, int completionRate) {
-    final total = stats['total'] ?? 0;
+  Widget _buildOverviewTab(Map<String, int> stats, int completionRate, int total) {
+    if (total == 0) {
+      return const EmptyStateWidget(
+        icon: Icons.bar_chart_rounded,
+        title: 'No Reports Yet',
+        message:
+            'Start assigning tasks to generate overview reports and analytics.',
+      );
+    }
+
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.all(16),
@@ -180,14 +184,10 @@ class _ReportsScreenState extends State<ReportsScreen>
             delay: const Duration(milliseconds: 200),
             child: Row(
               children: [
-                _miniStat('${stats['total']}', 'Total',
-                    AppColors.primaryBlue),
-                _miniStat('${stats['completed']}', 'Done',
-                    AppColors.statusCompleted),
-                _miniStat('${stats['overdue']}', 'Overdue',
-                    AppColors.statusOverdue),
-                _miniStat('${stats['rejected']}', 'Rejected',
-                    AppColors.statusRejected),
+                _miniStat('${stats['total']}', 'Total', AppColors.primaryBlue),
+                _miniStat('${stats['completed']}', 'Done', AppColors.statusCompleted),
+                _miniStat('${stats['overdue']}', 'Overdue', AppColors.statusOverdue),
+                _miniStat('${stats['rejected']}', 'Rejected', AppColors.statusRejected),
               ],
             ),
           ),
@@ -209,16 +209,11 @@ class _ReportsScreenState extends State<ReportsScreen>
                         sectionsSpace: 3,
                         centerSpaceRadius: 50,
                         sections: [
-                          _pieSection('Completed', stats['completed']!,
-                              AppColors.statusCompleted),
-                          _pieSection('Pending', stats['pending']!,
-                              AppColors.statusPending),
-                          _pieSection('In Progress', stats['inProgress']!,
-                              AppColors.statusInProgress),
-                          _pieSection('Overdue', stats['overdue']!,
-                              AppColors.statusOverdue),
-                          _pieSection('Rejected', stats['rejected']!,
-                              AppColors.statusRejected),
+                          _pieSection('Completed', stats['completed']!, AppColors.statusCompleted),
+                          _pieSection('Pending', stats['pending']!, AppColors.statusPending),
+                          _pieSection('In Progress', stats['inProgress']!, AppColors.statusInProgress),
+                          _pieSection('Overdue', stats['overdue']!, AppColors.statusOverdue),
+                          _pieSection('Rejected', stats['rejected']!, AppColors.statusRejected),
                         ],
                         borderData: FlBorderData(show: false),
                         pieTouchData: PieTouchData(enabled: true),
@@ -253,9 +248,8 @@ class _ReportsScreenState extends State<ReportsScreen>
                 children: [
                   const SectionHeader(title: 'Priority Breakdown'),
                   ...['high', 'medium', 'low'].map((priority) {
-                    final count = DummyDataService.tasks
-                        .where((t) => t.priority == priority)
-                        .length;
+                    final statKey = '${priority}Priority';
+                    final count = stats[statKey] ?? 0;
                     final pct = total > 0 ? count / total : 0.0;
                     final color = priority == 'high'
                         ? AppColors.priorityHigh
@@ -297,8 +291,7 @@ class _ReportsScreenState extends State<ReportsScreen>
                                 value: val,
                                 backgroundColor: AppColors.glassBorder
                                     .withValues(alpha: 0.3),
-                                valueColor:
-                                    AlwaysStoppedAnimation(color),
+                                valueColor: AlwaysStoppedAnimation(color),
                                 minHeight: 6,
                               ),
                             ),
@@ -316,8 +309,19 @@ class _ReportsScreenState extends State<ReportsScreen>
     );
   }
 
-  Widget _buildMonthlyTab() {
-    final data = DummyDataService.monthlyTaskData;
+  Widget _buildMonthlyTab(List<Map<String, dynamic>> data) {
+    if (data.isEmpty) {
+      return const EmptyStateWidget(
+        icon: Icons.show_chart_rounded,
+        title: 'No Monthly Data',
+        message: 'Monthly trends will appear here once tasks are created.',
+      );
+    }
+
+    final maxY = data
+        .map((d) => (d['assigned'] as int).toDouble())
+        .fold(0.0, (a, b) => a > b ? a : b);
+
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.all(16),
@@ -338,7 +342,7 @@ class _ReportsScreenState extends State<ReportsScreen>
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Sep 2024 - Feb 2025',
+                    'Tasks over time',
                     style: GoogleFonts.outfit(
                         color: AppColors.textMuted, fontSize: 12),
                   ),
@@ -348,7 +352,7 @@ class _ReportsScreenState extends State<ReportsScreen>
                     child: LineChart(
                       LineChartData(
                         minY: 0,
-                        maxY: 16,
+                        maxY: maxY > 0 ? maxY + 2 : 10,
                         gridData: FlGridData(
                           show: true,
                           drawVerticalLine: false,
@@ -368,19 +372,11 @@ class _ReportsScreenState extends State<ReportsScreen>
                             sideTitles: SideTitles(
                               showTitles: true,
                               getTitlesWidget: (val, meta) {
-                                final months = [
-                                  'Sep',
-                                  'Oct',
-                                  'Nov',
-                                  'Dec',
-                                  'Jan',
-                                  'Feb'
-                                ];
                                 final i = val.toInt();
-                                if (i >= 0 && i < months.length) {
+                                if (i >= 0 && i < data.length) {
                                   return Padding(
                                     padding: const EdgeInsets.only(top: 6),
-                                    child: Text(months[i],
+                                    child: Text(data[i]['month'] as String,
                                         style: GoogleFonts.outfit(
                                             color: AppColors.textMuted,
                                             fontSize: 10)),
@@ -516,15 +512,16 @@ class _ReportsScreenState extends State<ReportsScreen>
                             .toList(),
                       ),
                       ...data.map((row) {
-                        final rate =
-                            ((row['completed'] as int) / (row['assigned'] as int) * 100)
-                                .toInt();
+                        final assigned = row['assigned'] as int;
+                        final comp = row['completed'] as int;
+                        final rate = assigned > 0
+                            ? ((comp / assigned) * 100).toInt()
+                            : 0;
                         return TableRow(
                           children: [
                             _tableCell(row['month'] as String),
-                            _tableCell('${row['assigned']}'),
-                            _tableCell('${row['completed']}',
-                                color: AppColors.statusCompleted),
+                            _tableCell('$assigned'),
+                            _tableCell('$comp', color: AppColors.statusCompleted),
                             _tableCell('$rate%',
                                 color: rate >= 80
                                     ? AppColors.statusCompleted
@@ -543,8 +540,16 @@ class _ReportsScreenState extends State<ReportsScreen>
     );
   }
 
-  Widget _buildFacultyTab() {
-    final perfData = DummyDataService.departmentPerformance;
+  Widget _buildFacultyTab(List<Map<String, dynamic>> perfData) {
+    if (perfData.isEmpty) {
+      return const EmptyStateWidget(
+        icon: Icons.people_outline_rounded,
+        title: 'No Faculty Data',
+        message:
+            'Add faculty members and assign tasks to see performance analytics.',
+      );
+    }
+
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.all(16),
@@ -581,18 +586,13 @@ class _ReportsScreenState extends State<ReportsScreen>
                             sideTitles: SideTitles(
                               showTitles: true,
                               getTitlesWidget: (val, meta) {
-                                final names = [
-                                  'Anita',
-                                  'Meera',
-                                  'Priya',
-                                  'Vikram',
-                                  'Suresh'
-                                ];
                                 final i = val.toInt();
-                                if (i >= 0 && i < names.length) {
+                                if (i >= 0 && i < perfData.length) {
+                                  final name = perfData[i]['name'] as String;
+                                  final shortName = name.split(' ').first;
                                   return Padding(
                                     padding: const EdgeInsets.only(top: 6),
-                                    child: Text(names[i],
+                                    child: Text(shortName,
                                         style: GoogleFonts.outfit(
                                             color: AppColors.textMuted,
                                             fontSize: 9)),
@@ -673,7 +673,7 @@ class _ReportsScreenState extends State<ReportsScreen>
                       child: Text(
                         (faculty['name'] as String)
                             .split(' ')
-                            .map((n) => n[0])
+                            .map((n) => n.isNotEmpty ? n[0] : '')
                             .take(2)
                             .join(),
                         style: GoogleFonts.outfit(
@@ -766,7 +766,7 @@ class _ReportsScreenState extends State<ReportsScreen>
   PieChartSectionData _pieSection(String label, int value, Color color) {
     return PieChartSectionData(
       color: color,
-      value: value.toDouble(),
+      value: value > 0 ? value.toDouble() : 0.001,
       title: value > 0 ? '$value' : '',
       radius: 55,
       titleStyle: const TextStyle(
@@ -797,8 +797,8 @@ class _ReportsScreenState extends State<ReportsScreen>
         Container(
           width: 16,
           height: 3,
-          decoration:
-              BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
+          decoration: BoxDecoration(
+              color: color, borderRadius: BorderRadius.circular(2)),
         ),
         const SizedBox(width: 6),
         Text(label,
@@ -816,8 +816,7 @@ class _ReportsScreenState extends State<ReportsScreen>
         style: GoogleFonts.outfit(
           color: color ?? AppColors.textPrimary,
           fontSize: 12,
-          fontWeight:
-              color != null ? FontWeight.w600 : FontWeight.w400,
+          fontWeight: color != null ? FontWeight.w600 : FontWeight.w400,
         ),
       ),
     );

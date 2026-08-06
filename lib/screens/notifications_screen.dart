@@ -1,32 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:animate_do/animate_do.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../services/dummy_data_service.dart';
+import 'package:provider/provider.dart';
+import '../providers/task_provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../utils/helpers.dart';
+import '../widgets/empty_state_widget.dart';
 
-class NotificationsScreen extends StatefulWidget {
+class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
 
   @override
-  State<NotificationsScreen> createState() => _NotificationsScreenState();
-}
-
-class _NotificationsScreenState extends State<NotificationsScreen> {
-  late List<bool> _readStates;
-
-  @override
-  void initState() {
-    super.initState();
-    _readStates = DummyDataService.notifications.map((n) => n.isRead).toList();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final notifications = DummyDataService.notifications;
-    final unread = _readStates.where((r) => !r).length;
+    final provider = context.watch<TaskProvider>();
+    final notifications = provider.notifications;
+    final unread = notifications.where((n) => !n.isRead).length;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundDark,
@@ -60,26 +49,58 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ],
         ),
         actions: [
-          if (unread > 0)
-            TextButton(
-              onPressed: () {
-                setState(() {
-                  _readStates = List.filled(notifications.length, true);
-                });
+          if (notifications.isNotEmpty)
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert_rounded,
+                  color: AppColors.textPrimary),
+              color: AppColors.backgroundCard,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
+              onSelected: (value) {
+                if (value == 'mark_all') {
+                  context.read<TaskProvider>().markAllNotificationsRead();
+                } else if (value == 'clear_all') {
+                  context.read<TaskProvider>().clearNotifications();
+                }
               },
-              child: Text(
-                'Mark all read',
-                style: GoogleFonts.outfit(
-                  color: AppColors.primaryBlue,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'mark_all',
+                  child: Row(
+                    children: [
+                      const Icon(Icons.done_all_rounded,
+                          color: AppColors.primaryBlue, size: 18),
+                      const SizedBox(width: 8),
+                      Text('Mark all read',
+                          style: GoogleFonts.outfit(
+                              color: AppColors.textPrimary)),
+                    ],
+                  ),
                 ),
-              ),
+                PopupMenuItem(
+                  value: 'clear_all',
+                  child: Row(
+                    children: [
+                      const Icon(Icons.delete_sweep_rounded,
+                          color: AppColors.priorityHigh, size: 18),
+                      const SizedBox(width: 8),
+                      Text('Clear all',
+                          style: GoogleFonts.outfit(
+                              color: AppColors.textPrimary)),
+                    ],
+                  ),
+                ),
+              ],
             ),
         ],
       ),
       body: notifications.isEmpty
-          ? _buildEmptyState()
+          ? const EmptyStateWidget(
+              icon: Icons.notifications_none_rounded,
+              title: 'All Caught Up!',
+              message:
+                  'No notifications yet. They\'ll appear here when tasks are assigned or updated.',
+            )
           : AnimationLimiter(
               child: ListView.builder(
                 physics: const BouncingScrollPhysics(),
@@ -87,7 +108,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 itemCount: notifications.length,
                 itemBuilder: (context, index) {
                   final notif = notifications[index];
-                  final isRead = _readStates[index];
                   final color = AppHelpers.notificationColor(notif.type);
                   final icon = AppHelpers.notificationIcon(notif.type);
 
@@ -97,124 +117,155 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     child: SlideAnimation(
                       horizontalOffset: 30,
                       child: FadeInAnimation(
-                        child: GestureDetector(
-                          onTap: () {
-                            setState(() => _readStates[index] = true);
-                            if (notif.taskId != null) {
-                              final task = DummyDataService.tasks
-                                  .firstWhere((t) => t.id == notif.taskId,
-                                      orElse: () =>
-                                          DummyDataService.tasks.first);
-                              Navigator.pushNamed(
-                                context,
-                                AppRoutes.taskDetail,
-                                arguments: task,
-                              );
-                            }
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
+                        child: Dismissible(
+                          key: Key(notif.id),
+                          direction: DismissDirection.endToStart,
+                          background: Container(
                             margin: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 4),
-                            padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: isRead
-                                  ? AppColors.backgroundCard
-                                  : color.withValues(alpha: 0.06),
+                              color: AppColors.priorityHigh.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: isRead
-                                    ? AppColors.glassBorder
-                                    : color.withValues(alpha: 0.25),
-                                width: isRead ? 1 : 1.5,
-                              ),
                             ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: color.withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Icon(icon, color: color, size: 18),
+                            alignment: Alignment.centerRight,
+                            padding: const EdgeInsets.only(right: 16),
+                            child: const Icon(Icons.delete_rounded,
+                                color: AppColors.priorityHigh, size: 22),
+                          ),
+                          onDismissed: (_) {
+                            context
+                                .read<TaskProvider>()
+                                .removeNotification(notif.id);
+                          },
+                          child: GestureDetector(
+                            onTap: () {
+                              context
+                                  .read<TaskProvider>()
+                                  .markNotificationRead(notif.id);
+                              if (notif.taskId != null) {
+                                final tasks =
+                                    context.read<TaskProvider>().tasks;
+                                final task = tasks
+                                    .cast<dynamic>()
+                                    .firstWhere(
+                                      (t) => t.id == notif.taskId,
+                                      orElse: () => null,
+                                    );
+                                if (task != null) {
+                                  Navigator.pushNamed(
+                                    context,
+                                    AppRoutes.taskDetail,
+                                    arguments: task,
+                                  );
+                                }
+                              }
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              margin: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 4),
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: notif.isRead
+                                    ? AppColors.backgroundCard
+                                    : color.withValues(alpha: 0.06),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: notif.isRead
+                                      ? AppColors.glassBorder
+                                      : color.withValues(alpha: 0.25),
+                                  width: notif.isRead ? 1 : 1.5,
                                 ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              notif.title,
-                                              style: GoogleFonts.outfit(
-                                                color: AppColors.textPrimary,
-                                                fontWeight: isRead
-                                                    ? FontWeight.w500
-                                                    : FontWeight.w700,
-                                                fontSize: 14,
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: color.withValues(alpha: 0.15),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child:
+                                        Icon(icon, color: color, size: 18),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                notif.title,
+                                                style: GoogleFonts.outfit(
+                                                  color:
+                                                      AppColors.textPrimary,
+                                                  fontWeight: notif.isRead
+                                                      ? FontWeight.w500
+                                                      : FontWeight.w700,
+                                                  fontSize: 14,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                          if (!isRead)
-                                            Container(
-                                              width: 8,
-                                              height: 8,
-                                              decoration: BoxDecoration(
-                                                color: color,
-                                                shape: BoxShape.circle,
+                                            if (!notif.isRead)
+                                              Container(
+                                                width: 8,
+                                                height: 8,
+                                                decoration: BoxDecoration(
+                                                  color: color,
+                                                  shape: BoxShape.circle,
+                                                ),
                                               ),
-                                            ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        notif.message,
-                                        style: GoogleFonts.outfit(
-                                          color: AppColors.textMuted,
-                                          fontSize: 12,
-                                          height: 1.4,
+                                          ],
                                         ),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Row(
-                                        children: [
-                                          Icon(
-                                            Icons.access_time_rounded,
-                                            size: 11,
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          notif.message,
+                                          style: GoogleFonts.outfit(
                                             color: AppColors.textMuted,
+                                            fontSize: 12,
+                                            height: 1.4,
                                           ),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            AppHelpers.formatRelativeTime(
-                                                notif.timestamp),
-                                            style: GoogleFonts.outfit(
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              Icons.access_time_rounded,
+                                              size: 11,
                                               color: AppColors.textMuted,
-                                              fontSize: 11,
                                             ),
-                                          ),
-                                          const Spacer(),
-                                          if (notif.taskId != null)
+                                            const SizedBox(width: 4),
                                             Text(
-                                              'View Task →',
+                                              AppHelpers.formatRelativeTime(
+                                                  notif.timestamp),
                                               style: GoogleFonts.outfit(
-                                                color: color,
+                                                color: AppColors.textMuted,
                                                 fontSize: 11,
-                                                fontWeight: FontWeight.w600,
                                               ),
                                             ),
-                                        ],
-                                      ),
-                                    ],
+                                            const Spacer(),
+                                            if (notif.taskId != null)
+                                              Text(
+                                                'View Task →',
+                                                style: GoogleFonts.outfit(
+                                                  color: color,
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -224,34 +275,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 },
               ),
             ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: FadeIn(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.notifications_none_rounded,
-                color: AppColors.textMuted, size: 64),
-            const SizedBox(height: 16),
-            Text(
-              'No notifications',
-              style: GoogleFonts.outfit(
-                color: AppColors.textSecondary,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            Text(
-              'You\'re all caught up!',
-              style: GoogleFonts.outfit(
-                  color: AppColors.textMuted, fontSize: 13),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

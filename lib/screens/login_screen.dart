@@ -5,6 +5,9 @@ import '../theme/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../widgets/gradient_button.dart';
 
+import 'package:provider/provider.dart';
+import '../providers/task_provider.dart';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -14,8 +17,8 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(text: 'rajesh.kumar@gic.edu.in');
-  final _passwordController = TextEditingController(text: 'password123');
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
   String _selectedRole = 'HOD';
@@ -31,8 +34,16 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _handleLogin() async {
     if (_formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
-      await Future.delayed(const Duration(milliseconds: 1500));
+      await Future.delayed(const Duration(milliseconds: 600));
       if (mounted) {
+        final email = _emailController.text.trim();
+        final name = email.contains('@') ? email.split('@')[0].replaceAll('.', ' ').toUpperCase() : 'User';
+        await context.read<TaskProvider>().updateProfile(
+          email: email,
+          name: name.isNotEmpty ? name : 'User',
+          role: _selectedRole,
+        );
+        if (!mounted) return;
         setState(() => _isLoading = false);
         Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
       }

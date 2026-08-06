@@ -3,10 +3,11 @@ import 'package:animate_do/animate_do.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../services/dummy_data_service.dart';
+import 'package:provider/provider.dart';
+import '../providers/task_provider.dart';
+import '../widgets/empty_state_widget.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_routes.dart';
-import '../utils/helpers.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/glass_card.dart';
 import '../widgets/section_header.dart';
@@ -21,42 +22,25 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen>
-    with TickerProviderStateMixin {
+class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedNavIndex = 0;
   bool _isLoading = true;
-  late AnimationController _welcomeController;
-  late Animation<double> _welcomeAnimation;
 
   @override
   void initState() {
     super.initState();
-    _welcomeController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    );
-    _welcomeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _welcomeController, curve: Curves.easeOut),
-    );
-    _welcomeController.forward();
-
-    // Simulate loading
-    Future.delayed(const Duration(milliseconds: 1800), () {
+    // Fast loading transition
+    Future.delayed(const Duration(milliseconds: 400), () {
       if (mounted) setState(() => _isLoading = false);
     });
   }
 
   @override
-  void dispose() {
-    _welcomeController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final user = DummyDataService.currentUser;
-    final stats = DummyDataService.taskStats;
-    final tasks = DummyDataService.tasks;
+    final taskProvider = context.watch<TaskProvider>();
+    final user = taskProvider.currentUser;
+    final stats = taskProvider.taskStats;
+    final tasks = taskProvider.tasks;
     final recentTasks = tasks.take(3).toList();
 
     return Scaffold(
@@ -114,7 +98,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget _buildAppBar(BuildContext context) {
-    final unread = DummyDataService.unreadNotificationCount;
+    final unread = context.watch<TaskProvider>().unreadNotificationCount;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Row(
@@ -215,6 +199,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget _buildContent(dynamic user, Map<String, int> stats, List tasks) {
+    final recentTasks = tasks.take(3).toList();
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
@@ -270,20 +255,31 @@ class _DashboardScreenState extends State<DashboardScreen>
               SectionHeader(
                 title: 'Recent Tasks',
                 icon: Icons.assignment_rounded,
-                actionLabel: 'View All',
-                onActionTap: () =>
-                    Navigator.pushNamed(context, AppRoutes.taskList),
+                actionLabel: recentTasks.isNotEmpty ? 'View All' : null,
+                onActionTap: recentTasks.isNotEmpty
+                    ? () => Navigator.pushNamed(context, AppRoutes.taskList)
+                    : null,
               ),
-              ...DummyDataService.tasks.take(3).map(
-                    (task) => TaskCard(
-                      task: task,
-                      onTap: () => Navigator.pushNamed(
-                        context,
-                        AppRoutes.taskDetail,
-                        arguments: task,
+              if (recentTasks.isEmpty)
+                EmptyStateWidget(
+                  icon: Icons.task_alt_rounded,
+                  title: 'No Tasks Available',
+                  message: 'Create your first task to start managing work.',
+                  actionLabel: 'Create Task',
+                  onAction: () =>
+                      Navigator.pushNamed(context, AppRoutes.assignTask),
+                )
+              else
+                ...recentTasks.map(
+                      (task) => TaskCard(
+                        task: task,
+                        onTap: () => Navigator.pushNamed(
+                          context,
+                          AppRoutes.taskDetail,
+                          arguments: task,
+                        ),
                       ),
                     ),
-                  ),
             ],
           ),
         ),
@@ -801,7 +797,18 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget _buildRecentActivities() {
-    final activities = DummyDataService.recentActivities;
+    final activities = context.watch<TaskProvider>().activities;
+    if (activities.isEmpty) {
+      return GlassCard(
+        padding: const EdgeInsets.all(20),
+        child: Center(
+          child: Text(
+            'No Activity Yet',
+            style: GoogleFonts.outfit(color: AppColors.textMuted, fontSize: 13),
+          ),
+        ),
+      );
+    }
     final colorMap = {
       'green': AppColors.statusCompleted,
       'blue': AppColors.primaryBlue,

@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:percent_indicator/percent_indicator.dart';
+import 'package:provider/provider.dart';
 import '../models/task_model.dart';
+import '../providers/task_provider.dart';
 import '../theme/app_colors.dart';
-import '../utils/app_routes.dart';
 import '../utils/helpers.dart';
 import '../widgets/glass_card.dart';
 import '../widgets/priority_chip.dart';
@@ -21,8 +22,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final task = ModalRoute.of(context)!.settings.arguments as TaskModel;
-    _selectedStatus ??= task.status;
+    final argsTask = ModalRoute.of(context)!.settings.arguments as TaskModel;
+    final allTasks = context.watch<TaskProvider>().tasks;
+    final taskIndex = allTasks.indexWhere((t) => t.id == argsTask.id);
+    final task = taskIndex != -1 ? allTasks[taskIndex] : argsTask;
+
+    _selectedStatus = task.status;
     final priorityColor = AppHelpers.priorityColor(task.priority);
 
     return Scaffold(
@@ -47,6 +52,22 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               ),
             ),
             actions: [
+              GestureDetector(
+                onTap: () => _confirmDelete(context, task),
+                child: Container(
+                  margin: const EdgeInsets.only(right: 8, top: 8, bottom: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.red.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.delete_outline_rounded, color: Colors.white, size: 18),
+                    ],
+                  ),
+                ),
+              ),
               GestureDetector(
                 onTap: () => _showUpdateStatusSheet(context, task),
                 child: Container(
@@ -498,11 +519,16 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
               final icon = AppHelpers.statusIcon(status);
               final label = AppHelpers.statusLabel(status);
               return GestureDetector(
-                onTap: () {
+                onTap: () async {
                   setState(() => _selectedStatus = status);
-                  Navigator.pop(ctx);
-                  AppHelpers.showSnackBar(
-                      context, 'Status updated to $label');
+                  await context
+                      .read<TaskProvider>()
+                      .updateTaskStatus(task.id, status);
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  if (context.mounted) {
+                    AppHelpers.showSnackBar(
+                        context, 'Status updated to $label');
+                  }
                 },
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 8),
@@ -589,6 +615,43 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                     borderRadius: BorderRadius.circular(12)),
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDelete(BuildContext context, TaskModel task) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.backgroundCard,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Delete Task',
+            style: GoogleFonts.outfit(
+                color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
+        content: Text('Are you sure you want to delete "${task.title}"?',
+            style: GoogleFonts.outfit(color: AppColors.textSecondary)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Cancel',
+                style: GoogleFonts.outfit(color: AppColors.textMuted)),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              await context.read<TaskProvider>().deleteTask(task.id);
+              if (ctx.mounted) Navigator.pop(ctx);
+              if (context.mounted) {
+                Navigator.pop(context);
+                AppHelpers.showSnackBar(context, 'Task deleted');
+              }
+            },
+            style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.priorityHigh),
+            child: Text('Delete',
+                style: GoogleFonts.outfit(
+                    color: Colors.white, fontWeight: FontWeight.w600)),
           ),
         ],
       ),

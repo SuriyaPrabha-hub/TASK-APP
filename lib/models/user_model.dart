@@ -72,4 +72,40 @@ class UserModel {
       'joinedDate': joinedDate.toIso8601String(),
     };
   }
+
+  UserModel copyWith({
+    String? id,
+    String? name,
+    String? email,
+    String? role,
+    String? department,
+    String? designation,
+    String? phone,
+    String? avatarInitials,
+    int? totalTasksAssigned,
+    int? completedTasks,
+    int? pendingTasks,
+    int? overdueTasks,
+    double? performanceScore,
+    bool? isActive,
+    DateTime? joinedDate,
+  }) {
+    return UserModel(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      email: email ?? this.email,
+      role: role ?? this.role,
+      department: department ?? this.department,
+      designation: designation ?? this.designation,
+      phone: phone ?? this.phone,
+      avatarInitials: avatarInitials ?? this.avatarInitials,
+      totalTasksAssigned: totalTasksAssigned ?? this.totalTasksAssigned,
+      completedTasks: completedTasks ?? this.completedTasks,
+      pendingTasks: pendingTasks ?? this.pendingTasks,
+      overdueTasks: overdueTasks ?? this.overdueTasks,
+      performanceScore: performanceScore ?? this.performanceScore,
+      isActive: isActive ?? this.isActive,
+      joinedDate: joinedDate ?? this.joinedDate,
+    );
+  }
 }

@@ -2,14 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import '../models/task_model.dart';
-import '../services/dummy_data_service.dart';
+import '../providers/task_provider.dart';
 import '../theme/app_colors.dart';
 import '../utils/app_routes.dart';
 import '../utils/helpers.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/task_card.dart';
 import '../widgets/shimmer_loader.dart';
+import '../widgets/empty_state_widget.dart';
 
 class TaskListScreen extends StatefulWidget {
   const TaskListScreen({super.key});
@@ -39,7 +41,7 @@ class _TaskListScreenState extends State<TaskListScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: _statusTabs.length, vsync: this);
-    Future.delayed(const Duration(milliseconds: 800),
+    Future.delayed(const Duration(milliseconds: 300),
         () => mounted ? setState(() => _isLoading = false) : null);
   }
 
@@ -50,8 +52,8 @@ class _TaskListScreenState extends State<TaskListScreen>
     super.dispose();
   }
 
-  List<TaskModel> _filteredTasks(String statusFilter) {
-    return DummyDataService.tasks.where((task) {
+  List<TaskModel> _filteredTasks(List<TaskModel> allTasks, String statusFilter) {
+    return allTasks.where((task) {
       final matchesStatus = statusFilter == 'All' ||
           AppHelpers.statusLabel(task.status).toLowerCase() ==
               statusFilter.toLowerCase();
@@ -212,73 +214,63 @@ class _TaskListScreenState extends State<TaskListScreen>
                     itemCount: 5,
                     itemBuilder: (_, __) => const ShimmerTaskCard(),
                   )
-                : TabBarView(
-                    controller: _tabController,
-                    children: _statusTabs.map((status) {
-                      final tasks = _filteredTasks(status);
-                      if (tasks.isEmpty) {
-                        return _buildEmptyState();
-                      }
-                      return AnimationLimiter(
-                        child: ListView.builder(
-                          physics: const BouncingScrollPhysics(),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          itemCount: tasks.length,
-                          itemBuilder: (context, index) {
-                            return AnimationConfiguration.staggeredList(
-                              position: index,
-                              duration:
-                                  const Duration(milliseconds: 350),
-                              child: SlideAnimation(
-                                verticalOffset: 20,
-                                child: FadeInAnimation(
-                                  child: TaskCard(
-                                    task: tasks[index],
-                                    onTap: () => Navigator.pushNamed(
-                                      context,
-                                      AppRoutes.taskDetail,
-                                      arguments: tasks[index],
+                : Builder(
+                    builder: (context) {
+                      final allTasks = context.watch<TaskProvider>().tasks;
+                      return TabBarView(
+                        controller: _tabController,
+                        children: _statusTabs.map((status) {
+                          final tasks = _filteredTasks(allTasks, status);
+                          if (tasks.isEmpty) {
+                            if (allTasks.isEmpty) {
+                              return EmptyStateWidget(
+                                icon: Icons.assignment_outlined,
+                                title: 'No Tasks Yet',
+                                message: 'Tap "+ New Task" to create your first task.',
+                                actionLabel: 'New Task',
+                                onAction: () => Navigator.pushNamed(
+                                    context, AppRoutes.assignTask),
+                              );
+                            }
+                            return const EmptyStateWidget(
+                              icon: Icons.search_off_rounded,
+                              title: 'Nothing Found',
+                              message: 'No matching tasks found for your current filter.',
+                            );
+                          }
+                          return AnimationLimiter(
+                            child: ListView.builder(
+                              physics: const BouncingScrollPhysics(),
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              itemCount: tasks.length,
+                              itemBuilder: (context, index) {
+                                return AnimationConfiguration.staggeredList(
+                                  position: index,
+                                  duration:
+                                      const Duration(milliseconds: 350),
+                                  child: SlideAnimation(
+                                    verticalOffset: 20,
+                                    child: FadeInAnimation(
+                                      child: TaskCard(
+                                        task: tasks[index],
+                                        onTap: () => Navigator.pushNamed(
+                                          context,
+                                          AppRoutes.taskDetail,
+                                          arguments: tasks[index],
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
+                                );
+                              },
+                            ),
+                          );
+                        }).toList(),
                       );
-                    }).toList(),
+                    },
                   ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: FadeIn(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.assignment_outlined,
-                color: AppColors.textMuted, size: 64),
-            const SizedBox(height: 16),
-            Text(
-              'No tasks found',
-              style: GoogleFonts.outfit(
-                color: AppColors.textSecondary,
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Adjust your filters or create a new task',
-              style: GoogleFonts.outfit(
-                  color: AppColors.textMuted, fontSize: 13),
-            ),
-          ],
-        ),
       ),
     );
   }
