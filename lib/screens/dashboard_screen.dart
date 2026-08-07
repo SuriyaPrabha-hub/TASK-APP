@@ -77,7 +77,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
           ),
-        ),
+        ],
       ),
       bottomNavigationBar: _buildBottomNav(context),
       floatingActionButton: FloatingActionButton.extended(
@@ -261,7 +261,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ? () => Navigator.pushNamed(context, AppRoutes.taskList)
                     : null,
               ),
-              if (tasks.isEmpty)
+              if (recentTasks.isEmpty)
                 GlassCard(
                   padding: const EdgeInsets.all(24),
                   child: Center(
@@ -302,7 +302,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 )
               else
-                ...tasks.take(3).map(
+                ...recentTasks.map(
                       (task) => TaskCard(
                         task: task,
                         onTap: () => Navigator.pushNamed(

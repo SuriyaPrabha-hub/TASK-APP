@@ -93,7 +93,6 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
 
       setState(() => _isSubmitting = true);
 
-      final facultyList = context.read<TaskProvider>().faculty;
       final assignedFaculty = facultyList.firstWhere(
         (f) => f.id == _selectedFacultyId,
         orElse: () => UserModel(

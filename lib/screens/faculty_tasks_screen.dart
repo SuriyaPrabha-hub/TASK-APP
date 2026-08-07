@@ -664,12 +664,21 @@ void _showAddFacultyDialog(BuildContext context) {
         ElevatedButton(
           onPressed: () async {
             if (dialogFormKey.currentState!.validate()) {
+              final name = nameController.text.trim();
+              final parts = name.split(' ');
+              final initials = parts.map((e) => e.isNotEmpty ? e[0] : '').join().toUpperCase();
               await context.read<TaskProvider>().addFaculty(
-                    name: nameController.text.trim(),
-                    email: emailController.text.trim(),
-                    department: deptController.text.trim(),
-                    designation: desigController.text.trim(),
-                    phone: phoneController.text.trim(),
+                    UserModel(
+                      id: 'fac_${DateTime.now().millisecondsSinceEpoch}',
+                      name: name,
+                      email: emailController.text.trim(),
+                      role: 'faculty',
+                      department: deptController.text.trim(),
+                      designation: desigController.text.trim(),
+                      phone: phoneController.text.trim(),
+                      avatarInitials: initials.isEmpty ? 'F' : (initials.length > 2 ? initials.substring(0, 2) : initials),
+                      joinedDate: DateTime.now(),
+                    ),
                   );
               if (ctx.mounted) Navigator.pop(ctx);
             }

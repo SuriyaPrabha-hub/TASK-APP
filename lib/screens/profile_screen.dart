@@ -268,73 +268,19 @@ class ProfileScreen extends StatelessWidget {
               // Profile Details
               Expanded(
                 child: Container(
+                  width: double.infinity,
                   decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(32),
-                      topRight: Radius.circular(32),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // Details sheet
-          Expanded(
-            child: Container(
-              decoration: const BoxDecoration(
-                gradient: AppColors.backgroundGradient,
-              ),
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  FadeInUp(
-                    delay: const Duration(milliseconds: 200),
-                    child: _buildInfoCard(context, user),
+                    color: AppColors.backgroundCard,
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
                   ),
                   child: ListView(
                     padding: const EdgeInsets.all(24),
                     children: [
-                      // Contact Info
-                      if (user.email.isNotEmpty)
-                        FadeInUp(
-                          delay: const Duration(milliseconds: 100),
-                          child: _buildProfileItem(
-                            icon: Icons.email_outlined,
-                            title: 'Email Address',
-                            subtitle: user.email,
-                          ),
-                        ),
-                      if (user.phone.isNotEmpty)
-                        FadeInUp(
-                          delay: const Duration(milliseconds: 150),
-                          child: _buildProfileItem(
-                            icon: Icons.phone_outlined,
-                            title: 'Phone Number',
-                            subtitle: user.phone,
-                          ),
-                        ),
-                      if (user.department.isNotEmpty)
-                        FadeInUp(
-                          delay: const Duration(milliseconds: 200),
-                          child: _buildProfileItem(
-                            icon: Icons.business_outlined,
-                            title: 'Department',
-                            subtitle: user.department,
-                          ),
-                        ),
                       FadeInUp(
-                        delay: const Duration(milliseconds: 250),
-                        child: _buildProfileItem(
-                          icon: Icons.calendar_today_outlined,
-                          title: 'Joined Date',
-                          subtitle:
-                              '${user.joinedDate.day}/${user.joinedDate.month}/${user.joinedDate.year}',
-                        ),
+                        delay: const Duration(milliseconds: 200),
+                        child: _buildInfoCard(context, user),
                       ),
-
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 20),
 
                       // Task Stats
                       FadeInUp(
@@ -411,7 +357,7 @@ class ProfileScreen extends StatelessWidget {
                           child: OutlinedButton.icon(
                             onPressed: () {
                               Navigator.pushNamedAndRemoveUntil(
-                                  context, AppRoutes.login, (r) => false);
+                                  context, AppRoutes.login, (_) => false);
                             },
                             icon: const Icon(Icons.logout_rounded,
                                 color: AppColors.statusOverdue),
@@ -424,47 +370,22 @@ class ProfileScreen extends StatelessWidget {
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(
                                   color: AppColors.statusOverdue),
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 14),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 16),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
+                                  borderRadius: BorderRadius.circular(30)),
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  FadeInUp(
-                    delay: const Duration(milliseconds: 400),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          Navigator.pushNamedAndRemoveUntil(
-                              context, AppRoutes.login, (_) => false);
-                        },
-                        icon: const Icon(Icons.logout_rounded, color: AppColors.statusOverdue),
-                        label: Text(
-                          'Logout',
-                          style: GoogleFonts.outfit(
-                              color: AppColors.statusOverdue, fontWeight: FontWeight.w600),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: AppColors.statusOverdue),
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 30),
+                    ],
                   ),
-                  const SizedBox(height: 30),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -492,107 +413,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   void _showEditProfileDialog(BuildContext context, UserModel user) {
-    final nameCtrl = TextEditingController(text: user.name);
-    final emailCtrl = TextEditingController(text: user.email);
-    final deptCtrl = TextEditingController(text: user.department);
-    final desigCtrl = TextEditingController(text: user.designation);
-    final phoneCtrl = TextEditingController(text: user.phone);
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.backgroundCard,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Edit Profile',
-            style: GoogleFonts.outfit(
-                color: AppColors.textPrimary, fontWeight: FontWeight.bold)),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _editField(nameCtrl, 'Full Name'),
-              const SizedBox(height: 12),
-              _editField(emailCtrl, 'Email Address',
-                  keyboard: TextInputType.emailAddress),
-              const SizedBox(height: 12),
-              _editField(deptCtrl, 'Department'),
-              const SizedBox(height: 12),
-              _editField(desigCtrl, 'Designation'),
-              const SizedBox(height: 12),
-              _editField(phoneCtrl, 'Phone Number',
-                  keyboard: TextInputType.phone),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel',
-                style: GoogleFonts.outfit(color: AppColors.textMuted)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryBlue,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10))),
-            onPressed: () {
-              final name = nameCtrl.text.trim();
-              if (name.isNotEmpty) {
-                final parts = name.split(' ');
-                final initials = parts
-                    .map((e) => e.isNotEmpty ? e[0] : '')
-                    .join()
-                    .toUpperCase();
-                final updated = user.copyWith(
-                  name: name,
-                  email: emailCtrl.text.trim(),
-                  department: deptCtrl.text.trim(),
-                  designation: desigCtrl.text.trim(),
-                  phone: phoneCtrl.text.trim(),
-                  avatarInitials: initials.isEmpty
-                      ? 'U'
-                      : (initials.length > 2
-                          ? initials.substring(0, 2)
-                          : initials),
-                );
-                context.read<TaskProvider>().updateCurrentUser(updated);
-                Navigator.pop(ctx);
-              }
-            },
-            child: Text('Save',
-                style: GoogleFonts.outfit(
-                    color: Colors.white, fontWeight: FontWeight.w600)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _editField(TextEditingController ctrl, String label,
-      {TextInputType keyboard = TextInputType.text}) {
-    return TextField(
-      controller: ctrl,
-      keyboardType: keyboard,
-      style: GoogleFonts.outfit(color: AppColors.textPrimary, fontSize: 14),
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: GoogleFonts.outfit(color: AppColors.textMuted),
-        filled: true,
-        fillColor: AppColors.backgroundElevated,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.glassBorder),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.glassBorder),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.primaryBlue),
-        ),
-      ),
-    );
+    _showEditProfile(context);
   }
 
   Widget _buildProfileItem({
@@ -651,7 +472,19 @@ class ProfileScreen extends StatelessWidget {
         endIndent: 16,
       );
 
-  Widget _metricCol(String label, String value, Color color) {
+  Widget _infoRow(IconData icon, String label, String value) {
+    return _buildProfileItem(
+      icon: icon,
+      title: label,
+      subtitle: value.isNotEmpty ? value : '—',
+    );
+  }
+
+  Widget _buildMetricColumn(String label, String value, {Color? color}) {
+    return _metricCol(label, value, color);
+  }
+
+  Widget _metricCol(String label, String value, Color? color) {
     return Column(
       children: [
         Text(

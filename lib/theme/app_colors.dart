@@ -33,9 +33,27 @@ class AppColors {
   );
 
   // Background
+  static const Color backgroundWhite = Color(0xFFFFFFFF);
   static const Color backgroundDark = Color(0xFFF8FBFF); // Was dark, now light blueish
   static const Color backgroundCard = Color(0xFFFFFFFF);
   static const Color backgroundElevated = Color(0xFFF1F5F9);
+
+  // Shadows
+  static List<BoxShadow> softShadow = [
+    BoxShadow(
+      color: const Color(0x0D000000),
+      blurRadius: 12,
+      offset: const Offset(0, 4),
+    ),
+  ];
+
+  static List<BoxShadow> buttonShadow = [
+    BoxShadow(
+      color: primaryBlue.withOpacity(0.3),
+      blurRadius: 12,
+      offset: const Offset(0, 4),
+    ),
+  ];
 
   // Surface / Glass
   static const Color glassSurface = Color(0xE6FFFFFF); // White with 90% opacity

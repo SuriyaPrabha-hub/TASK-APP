@@ -98,14 +98,12 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryBlue,
           foregroundColor: Colors.white,
-          elevation: 2,
-          shadowColor: AppColors.primaryBlue.withValues(alpha: 0.25),
+          elevation: 4,
+          shadowColor: AppColors.primaryBlue.withValues(alpha: 0.4),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(100), // Rounded pill shape
           ),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          elevation: 4,
-          shadowColor: AppColors.primaryBlue.withValues(alpha: 0.4),
           textStyle: GoogleFonts.outfit(
             fontWeight: FontWeight.w600,
             fontSize: 16,

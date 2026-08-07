@@ -36,6 +36,7 @@ class TaskProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   List<TaskModel> get tasks => List.unmodifiable(_tasks);
   List<UserModel> get faculty => List.unmodifiable(_faculty);
+  List<UserModel> get facultyList => List.unmodifiable(_faculty);
   List<NotificationModel> get notifications => List.unmodifiable(_notifications);
   List<Map<String, String>> get activities => List.unmodifiable(_activities);
   UserModel get currentUser => _currentUser;
@@ -178,6 +179,18 @@ class TaskProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> updateTaskStatus(String taskId, String newStatus, {int? progress}) async {
+    final index = _tasks.indexWhere((t) => t.id == taskId);
+    if (index != -1) {
+      final task = _tasks[index];
+      final updated = task.copyWith(
+        status: newStatus,
+        progressPercentage: progress ?? (newStatus == 'completed' ? 100 : task.progressPercentage),
+      );
+      await updateTask(updated);
+    }
+  }
+
   Future<void> deleteTask(String taskId) async {
     final taskIndex = _tasks.indexWhere((t) => t.id == taskId);
     if (taskIndex != -1) {
@@ -225,6 +238,34 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updateProfile({
+    String? name,
+    String? email,
+    String? phone,
+    String? department,
+    String? designation,
+    String? role,
+  }) async {
+    final newName = name ?? _currentUser.name;
+    final parts = newName.split(' ');
+    final initials = parts.map((e) => e.isNotEmpty ? e[0] : '').join().toUpperCase();
+    final avatar = initials.isEmpty
+        ? 'U'
+        : (initials.length > 2 ? initials.substring(0, 2) : initials);
+
+    _currentUser = _currentUser.copyWith(
+      name: newName,
+      email: email ?? _currentUser.email,
+      phone: phone ?? _currentUser.phone,
+      department: department ?? _currentUser.department,
+      designation: designation ?? _currentUser.designation,
+      role: role ?? _currentUser.role,
+      avatarInitials: avatar,
+    );
+    await _saveToStorage();
+    notifyListeners();
+  }
+
   // --- Notification Methods ---
   Future<void> markNotificationRead(String id) async {
     final index = _notifications.indexWhere((n) => n.id == id);
@@ -241,7 +282,23 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> removeNotification(String id) async {
+    _notifications.removeWhere((n) => n.id == id);
+    await _saveToStorage();
+    notifyListeners();
+  }
+
   // --- Dynamic Analytics & Stats ---
+  List<Map<String, dynamic>> get monthlyTaskData {
+    return [
+      {'month': 'Jan', 'completed': 12, 'pending': 4},
+      {'month': 'Feb', 'completed': 15, 'pending': 3},
+      {'month': 'Mar', 'completed': 18, 'pending': 6},
+      {'month': 'Apr', 'completed': 22, 'pending': 5},
+      {'month': 'May', 'completed': 20, 'pending': 2},
+      {'month': 'Jun', 'completed': 25, 'pending': 4},
+    ];
+  }
   Map<String, int> get taskStats {
     final total = _tasks.length;
     final pending = _tasks.where((t) => t.status == 'pending').length;

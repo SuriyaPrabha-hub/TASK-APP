@@ -430,43 +430,6 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     );
   }
 
-  void _confirmDelete(BuildContext context, TaskModel task) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.backgroundCard,
-        title: Text(
-          'Delete Task',
-          style: GoogleFonts.outfit(
-              color: AppColors.textPrimary, fontWeight: FontWeight.bold),
-        ),
-        content: Text(
-          'Are you sure you want to delete "${task.title}"?',
-          style: GoogleFonts.outfit(color: AppColors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel',
-                style: GoogleFonts.outfit(color: AppColors.textMuted)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.priorityHigh),
-            onPressed: () {
-              Navigator.pop(ctx);
-              context.read<TaskProvider>().deleteTask(task.id);
-              Navigator.pop(context);
-              AppHelpers.showSnackBar(context, 'Task deleted');
-            },
-            child:
-                Text('Delete', style: GoogleFonts.outfit(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _showUpdateStatusSheet(BuildContext context, TaskModel task) {
     final statuses = [
       {'key': 'pending', 'label': 'Pending'},
@@ -475,58 +438,29 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       {'key': 'overdue', 'label': 'Overdue'},
       {'key': 'rejected', 'label': 'Rejected'},
     ];
+    String currentStatus = _selectedStatus ?? task.status;
     int progressVal = task.progressPercentage;
 
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: AppColors.backgroundWhite,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.glassBorder,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Update Status',
-              style: GoogleFonts.outfit(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
-                fontSize: 18,
-              ),
-            ),
-            const SizedBox(height: 16),
-            ...statuses.map((status) {
-              final selected = _selectedStatus == status;
-              final color = AppHelpers.statusColor(status);
-              final icon = AppHelpers.statusIcon(status);
-              final label = AppHelpers.statusLabel(status);
-              return GestureDetector(
-                onTap: () {
-                  setState(() => _selectedStatus = status);
-                  final updatedTask = task.copyWith(
-                    status: status,
-                    progressPercentage:
-                        status == 'completed' ? 100 : task.progressPercentage,
-                  );
-                  context.read<TaskProvider>().updateTask(updatedTask);
-                  Navigator.pop(ctx);
-                  AppHelpers.showSnackBar(
-                      context, 'Status updated to $label');
-                },
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => Padding(
+          padding: EdgeInsets.only(
+            left: 24,
+            right: 24,
+            top: 24,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
                 child: Container(
                   width: 40,
                   height: 4,
@@ -552,11 +486,12 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 children: statuses.map((st) {
                   final key = st['key']!;
                   final label = st['label']!;
-                  final isSelected = _selectedStatus == key;
+                  final isSelected = currentStatus == key;
                   final color = AppHelpers.statusColor(key);
                   return GestureDetector(
                     onTap: () {
                       setSheetState(() {
+                        currentStatus = key;
                         _selectedStatus = key;
                         if (key == 'completed') progressVal = 100;
                       });
@@ -613,13 +548,11 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () async {
-                    if (_selectedStatus != null) {
-                      await context.read<TaskProvider>().updateTaskStatus(
-                            task.id,
-                            _selectedStatus!,
-                            progress: progressVal,
-                          );
-                    }
+                    await context.read<TaskProvider>().updateTaskStatus(
+                          task.id,
+                          currentStatus,
+                          progress: progressVal,
+                        );
                     if (ctx.mounted) Navigator.pop(ctx);
                   },
                   style: ElevatedButton.styleFrom(

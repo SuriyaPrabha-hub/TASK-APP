@@ -248,8 +248,8 @@ class _TaskListScreenState extends State<TaskListScreen>
                                       AppRoutes.taskDetail,
                                       arguments: tasks[index],
                                     ),
-                                  );
-                                },
+                                  ),
+                                ),
                               ),
                             );
                           },
@@ -260,6 +260,7 @@ class _TaskListScreenState extends State<TaskListScreen>
           ),
         ],
       ),
+    ),
     );
   }
 
